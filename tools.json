@@ -541,6 +541,17 @@
       }
     },
     {
+      "id": "malpedia",
+      "name": "Malpedia",
+      "url": "https://malpedia.caad.fkie.fraunhofer.de",
+      "desc": "Reference library of malware families and threat actors, with descriptions, aliases, YARA rules and links to published analysis reports. Use it to quickly learn what a malware family does and find reporting on it.",
+      "cats": ["malware", "intel"],
+      "tags": ["malware", "intel"],
+      "opsec": "reference",
+      "opsecNote": "",
+      "added": "2026-11-29"
+    },
+    {
       "id": "shodan",
       "name": "Shodan",
       "url": "https://www.shodan.io",
