@@ -372,6 +372,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "tweetfeed",
+      "name": "TweetFeed",
+      "url": "https://tweetfeed.live",
+      "desc": "Search and browse indicators of compromise (IPs, domains, URLs and hashes) shared by infosec researchers on X, updated every 15 minutes. Use it to see whether an indicator has already been reported by the community.",
+      "cats": ["intel"],
+      "tags": ["intel"],
+      "opsec": "passive",
+      "opsecNote": "Searches IOCs already posted by researchers; nothing you enter is published or contacted.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
