@@ -809,6 +809,20 @@
       "added": "2026-11-25"
     },
     {
+      "id": "crt-sh",
+      "name": "crt.sh",
+      "url": "https://crt.sh",
+      "desc": "Search public Certificate Transparency logs for every TLS certificate issued for a domain. Use it to find subdomains and spot lookalike or phishing certificates.",
+      "cats": ["domain", "osint"],
+      "tags": ["domain", "osint"],
+      "opsec": "passive",
+      "opsecNote": "Searches existing certificate logs; the target is never contacted.",
+      "lookups": {
+        "domain": "https://crt.sh/?q={enc}"
+      },
+      "added": "2026-11-29"
+    },
+    {
       "id": "spoofcheck",
       "name": "SpoofCheck",
       "url": "https://spoofchecker.online/",
