@@ -39,6 +39,9 @@ Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CV
 - **Private addresses are caught.** IPs like `10.x.x.x` or `192.168.x.x` get a note to check your own logs instead, since public tools have no data on them.
 - **Lookups are passive only.** Every button searches data the tool already holds. None of them tell a service to scan or visit the indicator.
 
+### Bulk lookup
+Paste a list of indicators, one per line or separated by commas or spaces, straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Duplicates are dropped, anything not recognised is listed as skipped, and up to 50 are handled at once. Nothing is opened or sent until you click a button.
+
 ### OPSEC ratings
 Every tool card shows how the tool handles what you give it, with a short note on anything specific to watch for, such as which setting keeps a scan private.
 
@@ -52,6 +55,9 @@ Every tool card shows how the tool handles what you give it, with a short note o
 <!-- /OPSEC-TABLE -->
 
 The **Passive only** filter shows just the passive and reference tools, which is a safe default view for newer analysts.
+
+### Link status
+Each card shows the result of the latest weekly link check, such as **✓ Link OK · 30 Nov**, **Can't auto-check** (the site blocks automated checks) or a warning if the link has broken or moved. Hover over it for details.
 
 ### Favourites, notes and recently used
 - **Favourites:** star any tool and it sorts to the top. The **Favourites** filter shows only starred tools.
@@ -107,8 +113,14 @@ Every change to `tools.json` is checked automatically. Mistakes such as an upper
 ## Repo structure
 
 ```
-index.html                              The page: layout, styles and code
+index.html                              The page layout and its security policy
+styles.css                              The styles
+app.js                                  The site's code
+lookup.js                               Indicator detection and lookup links, shared with the lookup tester
+theme.js                                Applies your light or dark theme before the page draws
+fonts/                                  Self-hosted fonts (Archivo, JetBrains Mono) and their SIL Open Font Licences
 tools.json                              The tool list, categories and lookup links
+link-status.json                        The latest weekly link-check results, written by the link checker
 CONTRIBUTING.md                         How to add or edit tools
 LICENSE                                 MIT licence
 README.md                               This file
@@ -137,12 +149,12 @@ README.md                               This file
 | Any change to `tools.json` | Checks it for mistakes, then updates the numbers in this README | A green ✓ or red ✗ on the commit |
 | A suggestion is opened or edited | Checks it and previews the tool card | A comment on the issue |
 | You add the **approved** label | Adds the tool to `tools.json` | A pull request to merge |
-| Mondays, 8am Perth | Tests every tool's home page | A **Link check** issue, only if something's broken |
+| Mondays, 8am Perth | Tests every tool's home page and saves the results for the site | The link status on each card, and a **Link check** issue if something's broken |
 | Mondays, 9am Perth | Looks for new tools in curated lists | A **Possible new tools** issue |
 | 1st of the month, 10am Perth | Tests every lookup button | A **Lookup check** issue, only if something's broken |
 | Monthly | Checks the workflows' building blocks for updates | A Dependabot pull request, only if there's an update |
 
-No frameworks, no build step and no dependencies. The only outside resource is Google Fonts (Archivo and JetBrains Mono). GitHub Pages serves the files directly and redeploys about a minute after each commit.
+No frameworks, no build step, no dependencies and no outside resources: the fonts are hosted here too, so opening the site doesn't contact any other server. A strict Content Security Policy only lets the page load its own files, and other sites aren't told you came from here. GitHub Pages serves the files directly and redeploys about a minute after each commit.
 
 To preview locally, run `python3 -m http.server` in the repo folder and open `http://localhost:8000`. Opening `index.html` straight from disk won't load the tool list.
 
@@ -150,7 +162,7 @@ To preview locally, run `python3 -m http.server` in the repo folder and open `ht
 
 ## Licence
 
-Released under the [MIT Licence](LICENSE). © 2026 Tatey6.
+Released under the [MIT Licence](LICENSE). © 2026 Tatey6. The fonts in `fonts/` are under the SIL Open Font Licence (see the `OFL-*.txt` files there).
 
 Tool names and trademarks belong to their respective owners and are used here only to identify and link to their services.
 
