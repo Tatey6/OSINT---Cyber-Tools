@@ -658,6 +658,17 @@
       "added": "2026-11-10"
     },
     {
+      "id": "exonerator",
+      "name": "ExoneraTor",
+      "url": "https://metrics.torproject.org/exonerator.html",
+      "desc": "Check whether an IP address was a Tor relay on a given date, from the Tor Project's own records. Use it to explain a suspicious login or connection that came from Tor.",
+      "cats": ["network"],
+      "tags": ["network"],
+      "opsec": "passive",
+      "opsecNote": "Searches the Tor Project's archived relay lists; the IP is never contacted.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "nvd",
       "name": "NVD – NIST",
       "url": "https://nvd.nist.gov",
