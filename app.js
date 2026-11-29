@@ -6,6 +6,7 @@ let TOOLS = [];
 let CATEGORIES = [];
 let TAG_LABEL = {};
 let LOOKUP_ORDER = {};
+let LINK_STATUS = { checked: null, tools: {} };   // from link-status.json, written by the weekly link check
 
 const OPSEC_LABEL = { public:"Submissions public", active:"Contacts target", passive:"Passive lookup", reference:"Reference" };
 const LS_KEY = "cyber-tools-favs";
@@ -116,6 +117,23 @@ const ICON = {
   open: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3H3a1 1 0 00-1 1v9a1 1 0 001 1h9a1 1 0 001-1v-3"/><path d="M9 2h5v5"/><path d="M14 2L8 8"/></svg>`,
 };
 
+// "Link OK · 30 Nov" on each card, from the weekly link check. Nothing shown until the first check.
+const LINK_TEXT = { ok: "✓ Link OK", blocked: "Can't auto-check", moved: "⚠ Link moved", dead: "⚠ Link problem" };
+const LINK_TITLE = {
+  ok: "The weekly link check reached this tool's site.",
+  blocked: "This site blocks automated checks, so the weekly link check couldn't confirm it.",
+  moved: "The weekly link check found this tool now redirects to another site or a login page.",
+  dead: "The weekly link check couldn't reach this tool's site, even after a retry.",
+};
+function linkStatusHtml(id) {
+  const level = LINK_STATUS.tools[id];
+  if (!LINK_TEXT[level] || !LINK_STATUS.checked) return "";
+  const d = new Date(LINK_STATUS.checked + "T00:00:00Z");
+  if (isNaN(d)) return "";
+  const when = d.toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+  return `<span class="link-status ls-${level}" title="${LINK_TITLE[level]} Checked ${esc(LINK_STATUS.checked)}.">${LINK_TEXT[level]} · ${esc(when)}</span>`;
+}
+
 function render() {
   if (!ready) return;
   const q = searchQ.trim().toLowerCase();
@@ -178,7 +196,7 @@ function render() {
       <p class="tool-desc">${esc(t.desc)}</p>
       <div class="opsec"><span class="opsec-badge">${OPSEC_LABEL[t.opsec]}</span>${t.opsecNote ? `<span class="opsec-note">${esc(t.opsecNote)}</span>` : ""}</div>
       ${noteBlock}
-      <div class="card-tags">${t.tags.map(tag => `<span class="tag">${esc(TAG_LABEL[tag] || tag)}</span>`).join("")}</div>
+      <div class="card-tags">${t.tags.map(tag => `<span class="tag">${esc(TAG_LABEL[tag] || tag)}</span>`).join("")}${linkStatusHtml(t.id)}</div>
     </div>`;
   }).join("");
 
@@ -572,4 +590,17 @@ async function start() {
   render();
   if (pivotInput.value) renderPivot();
 }
-start();
+
+// Load the weekly link-check results after the tools are showing; if it's missing, cards just don't show the line.
+async function loadLinkStatus() {
+  try {
+    const res = await fetch("link-status.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data.checked === "string" && data.tools && typeof data.tools === "object") {
+      LINK_STATUS = data;
+      render();
+    }
+  } catch(e) {}
+}
+start().then(loadLinkStatus);
