@@ -1,5 +1,6 @@
 // Weekly link check for SpotLight.
-// Reads every tool URL from tools.json, checks it, and writes link-report.md.
+// Reads every tool URL from tools.json, checks it, and writes link-report.md
+// (for the issue) and link-status.json (read by the site for "Link OK · 30 Nov" on each card).
 // No dependencies: runs on the Node version that ships with GitHub's runners.
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -7,7 +8,7 @@ let tools;
 try {
   tools = JSON.parse(readFileSync("tools.json", "utf8")).tools
     .filter(t => t && typeof t.url === "string")
-    .map(t => ({ name: t.name || t.id, url: t.url }));
+    .map(t => ({ id: t.id, name: t.name || t.id, url: t.url }));
 } catch (err) {
   console.error(`Couldn't read the tool list from tools.json: ${err.message}`);
   process.exit(1);
@@ -81,5 +82,9 @@ if (blocked.length) md += `## Couldn't verify\nThese block automated checks (com
 md += `This issue is updated by the weekly link check and closes itself when everything passes.${runUrl ? ` [View this run](${runUrl}).` : ""}\n`;
 
 writeFileSync("link-report.md", md);
+// For the site: one result per tool id. Only the level is kept (ok / blocked / moved / dead).
+const status = { checked: new Date().toISOString().slice(0, 10), tools: {} };
+for (const r of [...results].sort((a, b) => String(a.id).localeCompare(String(b.id)))) if (r.id) status.tools[r.id] = r.level;
+writeFileSync("link-status.json", JSON.stringify(status, null, 2) + "\n");
 writeFileSync("link-summary.env", `PROBLEMS=${dead.length + moved.length}\nDEAD=${dead.length}\nMOVED=${moved.length}\n`);
 console.log(`\n${dead.length} broken, ${moved.length} moved, ${blocked.length} unverified, ${ok.length} ok`);
