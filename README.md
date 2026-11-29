@@ -10,18 +10,18 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 
 ## What's included
 
-**<!-- TOOL-COUNT -->68<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
+**<!-- TOOL-COUNT -->69<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
 
 <!-- CATEGORY-TABLE -->
 | Category | Tools | Examples |
 |---|---|---|
 | URL / file scan | 16 | VirusTotal, URLScan.io, Metadefender, URLhaus |
-| Threat intel | 19 | AbuseIPDB, Cisco Talos Intelligence, OTX – AlienVault, GreyNoise |
+| Threat intel | 20 | AbuseIPDB, Cisco Talos Intelligence, OTX – AlienVault, GreyNoise |
 | OSINT | 15 | OSINT Framework, GrayhatWarfare, Wayback Machine, Intelligence X |
 | Malware | 10 | ANY.RUN, Hybrid Analysis, MalwareBazaar, Joe Sandbox |
 | Network / IoT | 16 | TorMap, Shodan, Censys, FullHunt |
 | Vulnerabilities | 7 | NVD – NIST, Exploit-DB, CVE Details, CIRCL CVE Search |
-| Breach / creds | 6 | WhiteIntel, Breach House, Have I Been Pwned, Pwned Passwords |
+| Breach / creds | 7 | WhiteIntel, Breach House, Have I Been Pwned, Pwned Passwords |
 | Domain / DNS | 19 | MXToolbox, DNSDumpster, WHOIS Lookup, DomainTools WHOIS |
 | Email | 3 | SpoofCheck, MXToolbox, Warnwell |
 <!-- /CATEGORY-TABLE -->
@@ -47,7 +47,7 @@ Every tool card shows how the tool handles what you give it, with a short note o
 |---|---|---|
 | 🔴 **Submissions public** | Others can see what you submit | 15 |
 | 🟠 **Contacts target** | The tool connects to the site or IP, so the target sees traffic | 10 |
-| 🟢 **Passive lookup** | Searches existing data only | 34 |
+| 🟢 **Passive lookup** | Searches existing data only | 35 |
 | ⚪ **Reference** | No indicator needed | 9 |
 <!-- /OPSEC-TABLE -->
 
