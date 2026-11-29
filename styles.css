@@ -304,6 +304,14 @@ kbd {
 }
 .pivot-link:hover { border-color: var(--brand); color: var(--brand-text); }
 .pivot-link svg { width: 12px; height: 12px; opacity: 0.55; }
+.bulk-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.bulk-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.bulk-item[open] { border-color: var(--line-strong); }
+.bulk-item summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
+.bulk-item summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
+.bulk-count { margin-left: auto; color: var(--text-3); font-size: 12px; }
+.bulk-body { padding: 0 12px 12px; }
+.bulk-body .pivot-group:first-child, .bulk-body .pivot-warn:first-child { margin-top: 4px; }
 
 /* ═════════ Layout ═════════ */
 .layout {

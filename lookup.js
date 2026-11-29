@@ -82,3 +82,22 @@ export function detect(v) {
   if (isDomain(v)) return { type: "domain", value: v.toLowerCase().replace(/\.$/, "") };
   return null;
 }
+
+// Bulk lookup: split pasted text into indicators (one per line, or separated by
+// commas, semicolons or spaces). Defanged forms are re-fanged first, so
+// "evil [.] com" stays one indicator. Duplicates are dropped.
+export function splitIndicators(raw, max = 50) {
+  const tokens = refang(raw).split(/[\s,;]+/).map(t => refang(t)).filter(Boolean);
+  const seen = new Set(), hits = [], unknown = [];
+  let more = 0;
+  for (const t of tokens) {
+    const hit = detect(t);
+    const key = hit ? hit.type + " " + hit.value : "? " + t;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!hit) { unknown.push(t); continue; }
+    if (hits.length >= max) { more++; continue; }
+    hits.push(hit);
+  }
+  return { tokens: tokens.length, hits, unknown, more };
+}
