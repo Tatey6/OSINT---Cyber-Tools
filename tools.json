@@ -419,6 +419,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "spamhaus-reputation-checker",
+      "name": "Spamhaus Reputation Checker",
+      "url": "https://check.spamhaus.org",
+      "desc": "Check whether an IP address or domain is on Spamhaus blocklists, and why. Use it when mail is being blocked or to judge an IP or domain's reputation.",
+      "cats": ["intel", "email"],
+      "tags": ["intel", "email"],
+      "opsec": "passive",
+      "opsecNote": "Searches Spamhaus's existing blocklists; nothing is contacted.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
