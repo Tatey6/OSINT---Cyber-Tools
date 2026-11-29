@@ -383,6 +383,20 @@
       "added": "2026-11-29"
     },
     {
+      "id": "honeylabs",
+      "name": "HoneyLabs",
+      "url": "https://honeylabs.net",
+      "desc": "Look up an IP address in 90 days of honeypot data: whether it's been seen probing, which ports and paths it hit, CVEs it tried, and TLS/SSH fingerprints. Use it to check whether an IP hitting your logs is a known scanner or attacker.",
+      "cats": ["intel", "network"],
+      "tags": ["intel", "network"],
+      "opsec": "passive",
+      "opsecNote": "Searches HoneyLabs' existing honeypot records; the IP is never contacted. 30 free reports an hour.",
+      "lookups": {
+        "ip": "https://honeylabs.net/lookup/{value}"
+      },
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
