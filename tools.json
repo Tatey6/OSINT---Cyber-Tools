@@ -563,6 +563,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "cyberchef",
+      "name": "CyberChef",
+      "url": "https://gchq.github.io/CyberChef/",
+      "desc": "Decode, decrypt, deobfuscate and convert data (Base64, hex, XOR, hashes, timestamps and hundreds more) in your browser. Use it to unpick encoded scripts, payloads and URLs during triage.",
+      "cats": ["malware"],
+      "tags": ["malware"],
+      "opsec": "reference",
+      "opsecNote": "Runs entirely in your browser; nothing you paste is sent to a server.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "shodan",
       "name": "Shodan",
       "url": "https://www.shodan.io",
