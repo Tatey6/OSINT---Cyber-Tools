@@ -358,6 +358,20 @@
       "added": "2026-11-10"
     },
     {
+      "id": "sans-internet-storm-center",
+      "name": "SANS Internet Storm Center",
+      "url": "https://isc.sans.edu",
+      "desc": "Check an IP address against SANS DShield attack reports, honeypot logs and external threat feeds, with ASN, network and abuse contact. Use it to see whether an IP has been seen scanning or attacking.",
+      "cats": ["intel", "network"],
+      "tags": ["intel", "network"],
+      "opsec": "passive",
+      "opsecNote": "Searches SANS's existing report data; the IP is never contacted.",
+      "lookups": {
+        "ip": "https://isc.sans.edu/ipinfo/{value}"
+      },
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
