@@ -748,6 +748,17 @@
       "added": "2026-11-24"
     },
     {
+      "id": "hudson-rock-free-tools",
+      "name": "Hudson Rock Free Tools",
+      "url": "https://www.hudsonrock.com/free-tools",
+      "desc": "Check a domain, email or username against Hudson Rock's database of infostealer-infected computers. Use it to see whether staff or customer credentials have been stolen by infostealer malware.",
+      "cats": ["breach", "intel"],
+      "tags": ["breach", "intel"],
+      "opsec": "passive",
+      "opsecNote": "Your search goes to Hudson Rock, a commercial vendor, and free results lead into paid services.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "mxtoolbox",
       "name": "MXToolbox",
       "url": "https://mxtoolbox.com",
