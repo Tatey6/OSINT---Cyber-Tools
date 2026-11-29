@@ -207,6 +207,17 @@
       "added": "2026-11-24"
     },
     {
+      "id": "unfurl",
+      "name": "Unfurl",
+      "url": "https://hindsig.ht/unfurl/",
+      "desc": "Break a URL into its parts and decode the IDs, timestamps and encoded values hidden inside it, shown as a tree. Use it to understand a suspicious link or a URL from browser history.",
+      "cats": ["scan", "osint"],
+      "tags": ["scan", "osint"],
+      "opsec": "active",
+      "opsecNote": "The URL you paste is sent to Unfurl's server, and short links may be expanded by contacting the shortener.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "abuseipdb",
       "name": "AbuseIPDB",
       "url": "https://www.abuseipdb.com",
