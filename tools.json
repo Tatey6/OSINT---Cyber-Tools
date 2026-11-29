@@ -430,6 +430,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "ransomlook",
+      "name": "RansomLook",
+      "url": "https://www.ransomlook.io",
+      "desc": "Track ransomware groups, their leak sites and posted victims. Use it to check whether an organisation or supplier has been named on a ransomware leak site.",
+      "cats": ["intel", "breach"],
+      "tags": ["intel", "breach"],
+      "opsec": "passive",
+      "opsecNote": "Searches RansomLook's existing records; leak sites are never visited by you.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
