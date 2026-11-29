@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, refang, defang, isIPv4, isIPv6, isDomain, privateIPv4, detect, lookupsFor as sharedLookupsFor } from "./lookup.js";
+import { TYPE_LABEL, refang, defang, isIPv4, isIPv6, isDomain, privateIPv4, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -369,15 +369,43 @@ function hostGroup(h, label) {
   return "";
 }
 
+function pivotGroups(hit) {
+  let html = "";
+  if (hit.type === "ipv4" && privateIPv4(hit.value)) {
+    html += `<p class="pivot-warn">This is a private or reserved address. Public tools have no data on it, so check your own logs and asset inventory instead.</p>`;
+  } else if (hit.type === "ipv4" || hit.type === "ipv6") {
+    html += pivotGroup("Look up this IP", hit.type, hit.value);
+  } else if (hit.type === "domain") {
+    html += pivotGroup("Look up this domain", hit.type, hit.value);
+  } else if (hit.type === "url") {
+    html += pivotGroup("Look up this exact URL", hit.type, hit.value);
+    html += hostGroup(hit.host, "Look up its");
+  } else if (["md5","sha1","sha256"].includes(hit.type)) {
+    html += pivotGroup("Look up this file hash", hit.type, hit.value);
+  } else if (hit.type === "email") {
+    html += pivotGroup("Look up this email", hit.type, hit.value);
+    html += hostGroup(hit.value.split("@")[1], "Look up the sender's");
+  } else if (hit.type === "cve") {
+    html += pivotGroup("Look up this CVE", hit.type, hit.value);
+  }
+  return html;
+}
+
 let pivotCurrent = null;
+let bulkCurrent = null;
 let lastPivotType = null;
 function renderPivot() {
   const raw = pivotInput.value;
   const out = document.getElementById("pivot-out");
   document.getElementById("lookup").classList.toggle("has-value", !!raw);
   pivotCurrent = null;
+  bulkCurrent = null;
   if (!raw.trim()) { out.innerHTML = ""; lastPivotType = null; return; }
   if (!ready) { out.innerHTML = `<div class="pivot-detect"><span>Loading tools…</span></div>`; return; }
+
+  bulkCurrent = null;
+  const bulk = splitIndicators(raw);
+  if (bulk.tokens > 1 && bulk.hits.length) return renderBulk(out, bulk);
 
   const clean = refang(raw);
   const hit = detect(clean);
@@ -399,23 +427,35 @@ function renderPivot() {
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
     ${["ipv4","ipv6","domain","url","email"].includes(hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
   </div>`;
-  if (hit.type === "ipv4" && privateIPv4(hit.value)) {
-    html += `<p class="pivot-warn">This is a private or reserved address. Public tools have no data on it, so check your own logs and asset inventory instead.</p>`;
-  } else if (hit.type === "ipv4" || hit.type === "ipv6") {
-    html += pivotGroup("Look up this IP", hit.type, hit.value);
-  } else if (hit.type === "domain") {
-    html += pivotGroup("Look up this domain", hit.type, hit.value);
-  } else if (hit.type === "url") {
-    html += pivotGroup("Look up this exact URL", hit.type, hit.value);
-    html += hostGroup(hit.host, "Look up its");
-  } else if (["md5","sha1","sha256"].includes(hit.type)) {
-    html += pivotGroup("Look up this file hash", hit.type, hit.value);
-  } else if (hit.type === "email") {
-    html += pivotGroup("Look up this email", hit.type, hit.value);
-    html += hostGroup(hit.value.split("@")[1], "Look up the sender's");
-  } else if (hit.type === "cve") {
-    html += pivotGroup("Look up this CVE", hit.type, hit.value);
-  }
+  html += pivotGroups(hit);
+  out.innerHTML = html;
+}
+
+// Several indicators pasted at once: one row per indicator, each opening to its lookup buttons.
+function renderBulk(out, bulk) {
+  out.classList.toggle("anim", lastPivotType !== "bulk");
+  lastPivotType = "bulk";
+  bulkCurrent = bulk.hits;
+  const counts = {};
+  for (const h of bulk.hits) counts[TYPE_LABEL[h.type]] = (counts[TYPE_LABEL[h.type]] || 0) + 1;
+  const n = bulk.hits.length;
+  let html = `<div class="pivot-detect">
+    <span class="pivot-type">${n} indicators</span>
+    <span>${Object.entries(counts).map(([k, v]) => `${v} × ${esc(k)}`).join(" · ")}</span>
+    <button class="btn small" type="button" id="bulk-copy">Copy all</button>
+    <button class="btn small" type="button" id="bulk-copy-defanged">Copy all defanged</button>
+  </div>`;
+  if (bulk.more) html += `<p class="pivot-warn">Showing the first ${n}. ${bulk.more} more were left out; look them up in smaller batches.</p>`;
+  if (bulk.unknown.length) html += `<p class="pivot-warn">Not recognised, so skipped: <code>${bulk.unknown.slice(0, 10).map(esc).join("</code>, <code>")}</code>${bulk.unknown.length > 10 ? ` and ${bulk.unknown.length - 10} more` : ""}.</p>`;
+  html += `<div class="bulk-list">` + bulk.hits.map(h => {
+    const isPrivate = h.type === "ipv4" && privateIPv4(h.value);
+    const body = pivotGroups(h);
+    const count = body.split('class="pivot-link"').length - 1;
+    return `<details class="bulk-item">
+      <summary><span class="pivot-type">${TYPE_LABEL[h.type]}</span><span class="pivot-value">${esc(h.value)}</span><span class="bulk-count">${isPrivate ? "private address" : `${count} lookup${count === 1 ? "" : "s"}`}</span></summary>
+      <div class="bulk-body">${body}</div>
+    </details>`;
+  }).join("") + `</div>`;
   out.innerHTML = html;
 }
 
@@ -431,9 +471,19 @@ function copyText(text) {
 }
 
 pivotInput.addEventListener("input", renderPivot);
+pivotInput.addEventListener("paste", e => {
+  const text = e.clipboardData && e.clipboardData.getData("text");
+  if (!text || !/[\r\n]/.test(text.trim())) return;
+  e.preventDefault();
+  const joined = text.trim().split(/\s*[\r\n]+\s*/).join(", ");
+  pivotInput.setRangeText(joined, pivotInput.selectionStart, pivotInput.selectionEnd, "end");
+  renderPivot();
+});
 pivotInput.addEventListener("keydown", e => { if (e.key === "Escape") { pivotInput.value = ""; renderPivot(); } });
 document.getElementById("pivot-clear").addEventListener("click", () => { pivotInput.value = ""; renderPivot(); pivotInput.focus(); });
 document.getElementById("pivot-out").addEventListener("click", e => {
+  if (bulkCurrent && e.target.id === "bulk-copy") { copyText(bulkCurrent.map(h => h.value).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length}`)); return; }
+  if (bulkCurrent && e.target.id === "bulk-copy-defanged") { copyText(bulkCurrent.map(h => defang(h.value, h.type)).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length} defanged`)); return; }
   if (!pivotCurrent) return;
   if (e.target.id === "pivot-copy") copyText(pivotCurrent.value).then(() => showToast("Copied"));
   else if (e.target.id === "pivot-copy-defanged") copyText(defang(pivotCurrent.value, pivotCurrent.type)).then(() => showToast("Copied defanged"));
@@ -472,7 +522,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (el === pivotInput) {
-    if (e.key === "ArrowDown" || e.key === "Enter") { const link = document.querySelector(".pivot-link"); if (link) { e.preventDefault(); link.focus(); } }
+    if (e.key === "ArrowDown" || e.key === "Enter") { const link = document.querySelector("#pivot-out .pivot-link, #pivot-out summary"); if (link) { e.preventDefault(); link.focus(); } }
     if (e.key === "Escape") pivotInput.blur();
     return;
   }
