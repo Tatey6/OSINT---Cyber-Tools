@@ -10,6 +10,7 @@
 // moved, or now bounce to the home page or a login, which is the common failure.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { fillTemplate, lookupSpec, detect } from "../../lookup.js";
 
 // Safe, public sample indicators. Nothing here is private or sensitive:
 // Google's DNS server, google.com, and the EICAR antivirus test file's hashes.
@@ -26,12 +27,13 @@ export const SAMPLES = {
   ],
 };
 
-// Must match fillTemplate() in index.html.
-export function fillTemplate(tpl, value, type) {
-  const E = encodeURIComponent;
-  const parts = { value, enc: E(value), enc2: E(E(value)), hashtype: type, cveyear: "", cvenum: "" };
-  if (type === "cve") { parts.cveyear = value.split("-")[1]; parts.cvenum = value.replace(/^CVE-/, ""); }
-  return tpl.replace(/\{(value|enc2|enc|hashtype|cveyear|cvenum)\}/g, (m, k) => parts[k]);
+// fillTemplate, lookupSpec and detect come from lookup.js, the same file the site uses.
+export { fillTemplate };
+
+// Sanity check: every sample must be recognised by the site as the type it claims to be.
+for (const s of Object.values(SAMPLES).flat()) {
+  const hit = detect(s.value);
+  if (!hit || hit.type !== s.type) throw new Error(`Sample ${s.value} is detected as ${hit ? hit.type : "nothing"}, not ${s.type}`);
 }
 
 // Every lookup button in tools.json, filled with a sample indicator.
@@ -39,7 +41,7 @@ export function lookupsToCheck(data) {
   const out = [];
   for (const t of data.tools) {
     for (const [kind, raw] of Object.entries(t.lookups || {})) {
-      const spec = typeof raw === "string" ? { url: raw } : raw;
+      const spec = lookupSpec(raw);
       if (!/\{[a-z0-9]+\}/.test(spec.url)) continue;              // fixed pages (e.g. "paste it in") are covered by the link check
       const samples = kind === "hash" ? SAMPLES.hash : [SAMPLES[kind]];
       const sample = samples.find(s => !spec.only || spec.only.includes(s.type));
