@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, refang, defang, isIPv4, isIPv6, isDomain, privateIPv4, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js";
+import { TYPE_LABEL, refang, defang, isIPv4, isIPv6, isDomain, privateIPv4, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261129";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
