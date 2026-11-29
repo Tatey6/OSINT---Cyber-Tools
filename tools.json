@@ -397,6 +397,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "phishtank",
+      "name": "PhishTank",
+      "url": "https://phishtank.org",
+      "desc": "Community database of reported phishing URLs, verified by volunteers. Use it to check whether a suspicious link has already been reported as phishing.",
+      "cats": ["intel", "scan"],
+      "tags": ["intel", "scan"],
+      "opsec": "passive",
+      "opsecNote": "Searches existing reports only. Don't use \"Add A Phish\": submitted URLs are published.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
