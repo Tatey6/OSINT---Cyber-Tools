@@ -939,6 +939,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "dns-twister",
+      "name": "DNS Twister",
+      "url": "https://dnstwister.com",
+      "desc": "Generate typosquat and lookalike versions of a domain and show which are registered. Use it to spot phishing domains impersonating your organisation.",
+      "cats": ["domain"],
+      "tags": ["domain"],
+      "opsec": "active",
+      "opsecNote": "Looks up DNS for every lookalike domain from DNS Twister's servers and may contact those domains; the domain you check isn't published.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "spoofcheck",
       "name": "SpoofCheck",
       "url": "https://spoofchecker.online/",
