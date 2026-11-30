@@ -813,6 +813,20 @@
       }
     },
     {
+      "id": "zero-day-clock",
+      "name": "Zero Day Clock",
+      "url": "https://zerodayclock.com/explorer",
+      "desc": "Check whether a CVE is known to be exploited: which KEV catalogues list it (CISA, EUVD, CIRCL, VulnCheck), ransomware use, EPSS and CVSS, patch date, and whether honeypots are seeing it scanned now. Use it to decide how fast to patch.",
+      "cats": ["vuln"],
+      "tags": ["vuln"],
+      "opsec": "passive",
+      "opsecNote": "Searches Zero Day Clock's own copy of public data; your search goes to its server but nothing is published.",
+      "lookups": {
+        "cve": "https://zerodayclock.com/api/explorer?q={enc}"
+      },
+      "added": "2026-11-30"
+    },
+    {
       "id": "have-i-been-pwned",
       "name": "Have I Been Pwned",
       "url": "https://haveibeenpwned.com",
