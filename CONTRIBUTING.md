@@ -147,4 +147,10 @@ If you have Node.js installed, run this in the repo folder:
 node .github/scripts/validate-tools.mjs
 ```
 
+If you changed `lookup.js` (the lookup box's code), also run its tests. Known gaps are listed as TODO and don't count as failures:
+
+```
+node --test ".github/tests/*.test.mjs"
+```
+
 To preview the site on your own computer, run `python3 -m http.server` in the repo folder and open `http://localhost:8000`. Opening `index.html` by double-clicking it won't load the tools, because browsers block pages opened from disk from reading other files.
