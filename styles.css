@@ -284,6 +284,8 @@ kbd {
 .pivot-value { font-family: var(--mono); color: var(--text); word-break: break-all; font-size: 14px; }
 .pivot-refanged { font-size: 12px; color: var(--text-3); }
 .pivot-warn { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--active-soft); color: var(--text); font-size: 13.5px; border-left: 3px solid var(--active); }
+.pivot-warn code { font-family: var(--mono); word-break: break-all; }
+.pivot-note { color: var(--text-3); font-size: 12.5px; }
 .pivot-group { margin-top: 16px; }
 .pivot-group-title { font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
 .pivot-group-title code { font-family: var(--mono); font-weight: 400; color: var(--text); word-break: break-all; }

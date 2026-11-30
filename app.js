@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, refang, defang, isIPv4, isIPv6, isDomain, privateIPv4, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261129";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, privateIPv4, privateIPv6, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261130";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -364,14 +364,34 @@ function pivotGroup(title, type, value) {
 }
 function hostGroup(h, label) {
   if (isIPv4(h)) return privateIPv4(h) ? "" : pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv4", h);
-  if (isIPv6(h)) return pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv6", h);
+  if (isIPv6(h)) return privateIPv6(h) ? "" : pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv6", h);
   if (isDomain(h)) return pivotGroup(`${label} domain <code>${esc(h)}</code>`, "domain", h.toLowerCase());
   return "";
 }
 
+// What to call an indicator: an internal one is named after what it looks like ("Domain (not public)").
+function labelFor(hit) {
+  return hit.type === "internal" ? `${TYPE_LABEL[hit.kind] || "Name"} (not public)` : TYPE_LABEL[hit.type];
+}
+function isPrivateIP(hit) {
+  return (hit.type === "ipv4" && privateIPv4(hit.value)) || (hit.type === "ipv6" && privateIPv6(hit.value));
+}
+function listDate() {
+  const d = new Date(TLDS_UPDATED + "T00:00:00Z");
+  return isNaN(d) ? TLDS_UPDATED : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+// Internal names, file names and links to private addresses: a warning instead of lookup buttons.
+function notPublicNote(hit) {
+  if (hit.why === "ip") return `<p class="pivot-warn">This points to a private or reserved address (<code>${esc(hit.host)}</code>). Public tools have no data on it, so check your own logs and asset inventory instead.</p>`;
+  if (hit.why === "local") return `<p class="pivot-warn">This points to a file or share on a computer or network, not a public website. Don't put it into public tools. For a file, look up its hash instead.</p>`;
+  return `<p class="pivot-warn"><code>.${esc(hit.ending)}</code> isn't a public domain ending, so this is an internal name, or not a web address at all (a file name, for example). Public tools have no data on it, and searching for it would put it in their logs. Check your own DNS, logs and asset inventory instead; for a file, look up its hash. <span class="pivot-note">(List of public domain endings updated ${esc(listDate())}.)</span></p>`;
+}
+
 function pivotGroups(hit) {
   let html = "";
-  if (hit.type === "ipv4" && privateIPv4(hit.value)) {
+  if (hit.type === "internal") {
+    html += notPublicNote(hit);
+  } else if (isPrivateIP(hit)) {
     html += `<p class="pivot-warn">This is a private or reserved address. Public tools have no data on it, so check your own logs and asset inventory instead.</p>`;
   } else if (hit.type === "ipv4" || hit.type === "ipv6") {
     html += pivotGroup("Look up this IP", hit.type, hit.value);
@@ -421,11 +441,11 @@ function renderPivot() {
   pivotCurrent = hit;
   const wasFanged = clean !== raw.trim();
   let html = `<div class="pivot-detect">
-    <span class="pivot-type">${TYPE_LABEL[hit.type]}</span>
+    <span class="pivot-type${hit.type === "internal" ? " bad" : ""}">${esc(labelFor(hit))}</span>
     <span class="pivot-value">${esc(hit.value)}</span>
     ${wasFanged ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
-    ${["ipv4","ipv6","domain","url","email"].includes(hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
+    ${["ipv4","ipv6","domain","url","email"].includes(hit.kind || hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
   </div>`;
   html += pivotGroups(hit);
   out.innerHTML = html;
@@ -437,7 +457,7 @@ function renderBulk(out, bulk) {
   lastPivotType = "bulk";
   bulkCurrent = bulk.hits;
   const counts = {};
-  for (const h of bulk.hits) counts[TYPE_LABEL[h.type]] = (counts[TYPE_LABEL[h.type]] || 0) + 1;
+  for (const h of bulk.hits) counts[labelFor(h)] = (counts[labelFor(h)] || 0) + 1;
   const n = bulk.hits.length;
   let html = `<div class="pivot-detect">
     <span class="pivot-type">${n} indicators</span>
@@ -448,11 +468,11 @@ function renderBulk(out, bulk) {
   if (bulk.more) html += `<p class="pivot-warn">Showing the first ${n}. ${bulk.more} more were left out; look them up in smaller batches.</p>`;
   if (bulk.unknown.length) html += `<p class="pivot-warn">Not recognised, so skipped: <code>${bulk.unknown.slice(0, 10).map(esc).join("</code>, <code>")}</code>${bulk.unknown.length > 10 ? ` and ${bulk.unknown.length - 10} more` : ""}.</p>`;
   html += `<div class="bulk-list">` + bulk.hits.map(h => {
-    const isPrivate = h.type === "ipv4" && privateIPv4(h.value);
     const body = pivotGroups(h);
     const count = body.split('class="pivot-link"').length - 1;
+    const status = h.type === "internal" ? "not public, no lookups" : isPrivateIP(h) ? "private address" : `${count} lookup${count === 1 ? "" : "s"}`;
     return `<details class="bulk-item">
-      <summary><span class="pivot-type">${TYPE_LABEL[h.type]}</span><span class="pivot-value">${esc(h.value)}</span><span class="bulk-count">${isPrivate ? "private address" : `${count} lookup${count === 1 ? "" : "s"}`}</span></summary>
+      <summary><span class="pivot-type${h.type === "internal" ? " bad" : ""}">${esc(labelFor(h))}</span><span class="pivot-value">${esc(h.value)}</span><span class="bulk-count">${status}</span></summary>
       <div class="bulk-body">${body}</div>
     </details>`;
   }).join("") + `</div>`;
@@ -483,10 +503,10 @@ pivotInput.addEventListener("keydown", e => { if (e.key === "Escape") { pivotInp
 document.getElementById("pivot-clear").addEventListener("click", () => { pivotInput.value = ""; renderPivot(); pivotInput.focus(); });
 document.getElementById("pivot-out").addEventListener("click", e => {
   if (bulkCurrent && e.target.id === "bulk-copy") { copyText(bulkCurrent.map(h => h.value).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length}`)); return; }
-  if (bulkCurrent && e.target.id === "bulk-copy-defanged") { copyText(bulkCurrent.map(h => defang(h.value, h.type)).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length} defanged`)); return; }
+  if (bulkCurrent && e.target.id === "bulk-copy-defanged") { copyText(bulkCurrent.map(defangHit).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length} defanged`)); return; }
   if (!pivotCurrent) return;
   if (e.target.id === "pivot-copy") copyText(pivotCurrent.value).then(() => showToast("Copied"));
-  else if (e.target.id === "pivot-copy-defanged") copyText(defang(pivotCurrent.value, pivotCurrent.type)).then(() => showToast("Copied defanged"));
+  else if (e.target.id === "pivot-copy-defanged") copyText(defangHit(pivotCurrent)).then(() => showToast("Copied defanged"));
 });
 
 // ══════════ Keyboard shortcuts ══════════

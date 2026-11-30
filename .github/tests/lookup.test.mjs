@@ -32,13 +32,13 @@ describe("detect: recognises each indicator type", () => {
     ["google.com", "domain", "google.com"],
     ["Example.COM", "domain", "example.com"],
     ["sub.example.co.uk", "domain", "sub.example.co.uk"],
-    ["https://evil.example/login", "url", "https://evil.example/login"],
-    ["www.evil.example/path", "url", "http://www.evil.example/path"],
+    ["https://evil.example.com/login", "url", "https://evil.example.com/login"],
+    ["www.evil.example.com/path", "url", "http://www.evil.example.com/path"],
     [EICAR.md5, "md5", EICAR.md5],
     [EICAR.sha1, "sha1", EICAR.sha1],
     [EICAR.sha256, "sha256", EICAR.sha256],
     [EICAR.sha256.toUpperCase(), "sha256", EICAR.sha256],
-    ["bob@phish.example", "email", "bob@phish.example"],
+    ["bob@phish.example.com", "email", "bob@phish.example.com"],
     ["user@sub.example.co.uk", "email", "user@sub.example.co.uk"],
     ["CVE-2021-44228", "cve", "CVE-2021-44228"],
     ["cve-2021-44228", "cve", "CVE-2021-44228"],
@@ -54,7 +54,7 @@ describe("detect: recognises each indicator type", () => {
   }
 
   test("a URL also gives its host, for the domain or IP lookups", () => {
-    assert.equal(detect("https://evil.example/login").host, "evil.example");
+    assert.equal(detect("https://evil.example.com/login").host, "evil.example.com");
     assert.equal(detect("http://1.2.3.4/x").host, "1.2.3.4");
     assert.equal(detect("http://[2001:db8::1]/x").host, "2001:db8::1");
   });
@@ -183,8 +183,8 @@ describe("splitIndicators: bulk lookup", () => {
     assert.equal(r.tokens, 5);
   });
   test("defanged values with spaces stay one indicator", () => {
-    const r = splitIndicators("evil [.] com, hxxps://bad[.]example/x");
-    assert.deepEqual(r.hits.map(h => h.value), ["evil.com", "https://bad.example/x"]);
+    const r = splitIndicators("evil [.] com, hxxps://bad[.]example[.]com/x");
+    assert.deepEqual(r.hits.map(h => h.value), ["evil.com", "https://bad.example.com/x"]);
   });
   test("duplicates are dropped, even in different case", () => {
     const r = splitIndicators(`8.8.8.8, 8.8.8.8, ${EICAR.md5}, ${EICAR.md5.toUpperCase()}`);
@@ -245,26 +245,92 @@ describe("tools.json: every lookup button builds a working address", () => {
   });
 });
 
-// ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
-describe("known gaps", () => {
-  test("internal hostnames aren't treated as public domains", { todo: "item 2: internal-name guard" }, () => {
-    for (const h of ["dc01.corp.local", "printer.lan", "fileserver.internal", "nas.home.arpa"]) {
-      assert.notEqual(read(h)?.type, "domain", h);
+// ── Internal names, file names and private addresses never get lookup buttons ──
+describe("not public: a warning instead of lookups", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  const noButtons = hit => assert.equal(lookupsFor(data.tools, data.lookupOrder, hit.type, hit.value).length, 0, `${hit.value} got lookup buttons`);
+
+  test("internal hostnames", () => {
+    for (const h of ["dc01.corp.local", "printer.lan", "fileserver.internal", "nas.home.arpa", "mail.corp", "router.home", "app.localdomain", "web.test", "evil.example", "x.invalid", "db.localhost"]) {
+      const hit = read(h);
+      assert.equal(hit?.type, "internal", h);
+      assert.equal(hit.kind, "domain", h);
+      assert.equal(hit.why, "name", h);
+      noButtons(hit);
+    }
+    assert.equal(read("nas.home.arpa").ending, "home.arpa");
+    assert.equal(read("dc01.corp.local").ending, "local");
+  });
+  test("internal names are lowercased like domains", () => {
+    assert.equal(read("DC01.CORP.LOCAL").value, "dc01.corp.local");
+  });
+  test("file names", () => {
+    for (const f of ["invoice.pdf", "setup.exe", "payload.ps1", "report.docx", "dump.evtx", "capture.pcap"]) {
+      const hit = read(f);
+      assert.equal(hit?.type, "internal", f);
+      noButtons(hit);
     }
   });
-  test("file names aren't treated as domains", { todo: "item 2: real list of domain endings" }, () => {
-    for (const f of ["invoice.pdf", "setup.exe", "payload.ps1", "report.docx"]) assert.notEqual(read(f)?.type, "domain", f);
+  test("links to internal names, private addresses and local files", () => {
+    const cases = [
+      ["https://intranet.corp.local/x", "name"], ["http://localhost:8080/", "name"], ["corp.local/share", "name"],
+      ["http://10.0.0.5/admin", "ip"], ["http://192.168.1.1/", "ip"], ["http://[fe80::1]/", "ip"], ["http://[::ffff:10.0.0.1]/", "ip"],
+      ["file:///C:/Users/bob/payroll.xlsx", "local"],
+    ];
+    for (const [u, why] of cases) {
+      const hit = read(u);
+      assert.equal(hit?.type, "internal", u);
+      assert.equal(hit.kind, "url", u);
+      assert.equal(hit.why, why, u);
+      noButtons(hit);
+    }
   });
-  test("private IPv6 addresses get the 'check your own logs' note", { todo: "item 2: private IPv6" }, () => {
-    for (const ip of ["fe80::1", "fc00::5", "fd12:3456::1", "::1"]) assert.equal(L.privateIPv6?.(ip), true, ip);
-    assert.equal(L.privateIPv6?.("2001:4860:4860::8888"), false);
+  test("emails at internal names", () => {
+    const hit = read("bob@corp.local");
+    assert.equal(hit?.type, "internal");
+    assert.equal(hit.kind, "email");
+    noButtons(hit);
   });
+  test("real public names still get lookups, including newer and unusual endings", () => {
+    for (const [v, type] of [["google.com", "domain"], ["update.zip", "domain"], ["film.mov", "domain"], ["site.app", "domain"], ["xn--80ak6aa92e.com", "domain"],
+      ["xn--e1afmkfd.xn--p1ai", "domain"], ["abc.com.au", "domain"], ["xyz.onion", "domain"], ["test@example.com", "email"],
+      ["https://www.google.com/", "url"], ["http://8.8.8.8/x", "url"], ["http://[2001:db8::1]/x", "url"], ["http://[2001:4860:4860::8888]/", "url"]]) {
+      const hit = read(v);
+      assert.equal(hit?.type, type, v);
+      assert.ok(lookupsFor(data.tools, data.lookupOrder, hit.type, hit.value).length > 0, `${v} lost its lookups`);
+    }
+  });
+  test("internal ones defang as what they look like", () => {
+    assert.equal(L.defangHit(read("dc01.corp.local")), "dc01[.]corp[.]local");
+    assert.equal(L.defangHit(read("https://intranet.corp.local/x")), "hxxps://intranet[.]corp[.]local/x");
+    assert.equal(L.defangHit(read("bob@corp.local")), "bob[@]corp[.]local");
+    assert.equal(L.defangHit(read("8.8.8.8")), "8[.]8[.]8[.]8");
+  });
+  test("bulk lookup lists them as rows (not skipped)", () => {
+    const r = splitIndicators("dc01.corp.local, 8.8.8.8, invoice.pdf, google.com");
+    assert.deepEqual(r.hits.map(h => h.type), ["internal", "ipv4", "internal", "domain"]);
+    assert.deepEqual(r.unknown, []);
+  });
+  test("private IPv6 addresses get the 'check your own logs' note", () => {
+    for (const ip of ["::", "::1", "fc00::5", "fd12:3456::1", "fe80::1", "febf::1", "fec0::1", "ff02::1", "::ffff:10.0.0.1", "::ffff:192.168.1.1"]) assert.equal(L.privateIPv6(ip), true, ip);
+    for (const ip of ["2001:4860:4860::8888", "2606:4700:4700::1111", "2001:db8::1", "::ffff:8.8.8.8"]) assert.equal(L.privateIPv6(ip), false, ip);
+  });
+  test("the list of public domain endings looks right", () => {
+    assert.match(L.TLDS_UPDATED, /^\d{4}-\d{2}-\d{2}$/);
+    for (const t of ["com", "net", "org", "au", "uk", "io", "zip", "app", "xn--p1ai", "arpa", "onion"]) assert.ok(L.isPublicName(`a.${t}`), t);
+    for (const t of ["local", "lan", "internal", "corp", "home", "localdomain", "example", "test", "invalid", "localhost", "pdf", "exe"]) assert.ok(!L.isPublicName(`a.${t}`), t);
+    assert.ok(!L.isPublicName("localhost"), "a single label is never public");
+  });
+});
+
+// ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
+describe("known gaps", () => {
   test("Microsoft Safe Links: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
-    const wrapped = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example%2Flogin&data=05%7C01";
-    assert.equal(read(wrapped)?.host, "evil.example");
+    const wrapped = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example.com%2Flogin&data=05%7C01";
+    assert.equal(read(wrapped)?.host, "evil.example.com");
   });
   test("Proofpoint URL Defense: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
-    assert.equal(read("https://urldefense.com/v3/__https://evil.example/login__;!!abc123$")?.host, "evil.example");
+    assert.equal(read("https://urldefense.com/v3/__https://evil.example.com/login__;!!abc123$")?.host, "evil.example.com");
   });
   test("hxxps[:]// and hxxps[://] are re-fanged", { todo: "item 4: paste anything" }, () => {
     assert.equal(refang("hxxps[:]//evil[.]com"), "https://evil.com");
@@ -274,7 +340,7 @@ describe("known gaps", () => {
     assert.equal(refang("HXXPS://evil[.]com"), "https://evil.com");
   });
   test("a trailing full stop doesn't hide an indicator", { todo: "item 4: paste anything" }, () => {
-    assert.equal(read("evil.example.")?.type, "domain");
+    assert.equal(read("evil.example.com.")?.type, "domain");
     assert.equal(read("10.1.2.3.")?.type, "ipv4");
   });
   test("IP:port and domain:port are recognised", { todo: "item 4: paste anything" }, () => {
@@ -282,8 +348,8 @@ describe("known gaps", () => {
     assert.equal(read("evil.com:443")?.type, "domain");
   });
   test("indicators are pulled out of a sentence", { todo: "item 4: paste anything" }, () => {
-    const text = `The user clicked hxxps://login-micros0ft[.]com/auth, then evil.example. was contacted from 10.1.2.3. The attachment invoice.pdf had SHA256 ${EICAR.sha256}.`;
+    const text = `The user clicked hxxps://login-micros0ft[.]com/auth, then evil.example.com. was contacted from 10.1.2.3. The attachment invoice.pdf had SHA256 ${EICAR.sha256}.`;
     const found = splitIndicators(text).hits.map(h => `${h.type} ${h.value}`);
-    assert.deepEqual(found, ["url https://login-micros0ft.com/auth", "domain evil.example", "ipv4 10.1.2.3", `sha256 ${EICAR.sha256}`]);
+    assert.deepEqual(found, ["url https://login-micros0ft.com/auth", "domain evil.example.com", "ipv4 10.1.2.3", "internal invoice.pdf", `sha256 ${EICAR.sha256}`]);
   });
 });
