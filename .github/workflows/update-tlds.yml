@@ -1,0 +1,69 @@
+name: Update domain endings
+
+# Once a month, compares tlds.js (the list of public domain endings the lookup box
+# uses to spot internal names like dc01.corp.local) with IANA's official list.
+# If IANA has new endings, adds them, bumps the ?v= file versions, runs the checks
+# and opens a pull request for you to merge. Nothing changes on main by itself.
+# No new endings: the run ends green with "No new endings" and does nothing else.
+on:
+  schedule:
+    - cron: "17 2 15 * *"   # 15th of each month, 02:17 UTC (10:17am Perth; GitHub may start it later)
+  workflow_dispatch:         # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write        # to push the robot/update-tlds branch (never main)
+  pull-requests: write   # to open or update the pull request
+
+concurrency:
+  group: update-tlds
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Compare with IANA's list
+        run: node .github/scripts/update-tlds.mjs
+
+      - name: Check the updated files
+        run: |
+          source tlds-summary.env
+          if [ "$ADDED" -eq 0 ]; then echo "No new endings."; exit 0; fi
+          node .github/scripts/validate-tools.mjs
+          node --test ".github/tests/*.test.mjs"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source tlds-summary.env
+          if [ "$ADDED" -eq 0 ]; then exit 0; fi
+          branch="robot/update-tlds"
+          title="Add $ADDED new domain endings from IANA (list version $VERSION)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add tlds.js index.html app.js lookup.js
+          git commit -m "$title"
+          git push --force origin "$branch"
+
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "$title" --body-file tlds-pr.md
+          else
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+              --title "$title" --body-file tlds-pr.md
+          fi
+
+      - name: Add the result to the run summary
+        if: always()
+        run: |
+          [ -f tlds-summary.env ] && cat tlds-summary.env >> "$GITHUB_STEP_SUMMARY" || true
+          [ -f tlds-pr.md ] && cat tlds-pr.md >> "$GITHUB_STEP_SUMMARY" || true
