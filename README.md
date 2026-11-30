@@ -36,7 +36,7 @@ Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CV
 - **Defanged input works.** `hxxps://evil[.]com` and `bob[@]phish[.]co` are re-fanged automatically.
 - **It pivots a step further.** A URL also gives lookups for its domain, and an email also gives lookups for the sender's domain.
 - **Copy** and **Copy defanged** buttons give you a clean or ticket-safe version of the indicator.
-- **Private addresses are caught.** IPs like `10.x.x.x` or `192.168.x.x` get a note to check your own logs instead, since public tools have no data on them.
+- **Private addresses and internal names are caught.** IPs like `10.x.x.x`, `192.168.x.x` or `fe80::1`, names like `dc01.corp.local` or `printer.lan`, file names like `invoice.pdf`, and links to any of these get a note to check your own logs instead, and no lookup buttons. Public tools have no data on them, and searching would put them in those tools' logs. A name counts as public only if it ends in a real domain ending from IANA's list.
 - **Lookups are passive only.** Every button searches data the tool already holds. None of them tell a service to scan or visit the indicator.
 
 ### Bulk lookup
@@ -117,6 +117,7 @@ index.html                              The page layout and its security policy
 styles.css                              The styles
 app.js                                  The site's code
 lookup.js                               Indicator detection and lookup links, shared with the lookup tester
+tlds.js                                 The list of public domain endings (from IANA), used to spot internal names
 theme.js                                Applies your light or dark theme before the page draws
 fonts/                                  Self-hosted fonts (Archivo, JetBrains Mono) and their SIL Open Font Licences
 tools.json                              The tool list, categories and lookup links
