@@ -127,7 +127,7 @@ README.md                               This file
 .github/ISSUE_TEMPLATE/suggest-tool.yml The "Suggest a tool" form
 .github/ISSUE_TEMPLATE/config.yml       Turns off blank issues, so suggestions use the form
 .github/discovery-sources.json          The lists the weekly tool finder watches
-.github/workflows/validate.yml          Checks tools.json on every change
+.github/workflows/validate.yml          Checks tools.json and tests the lookup code on every change
 .github/workflows/link-check.yml        Weekly link-check schedule
 .github/workflows/suggestions.yml       Checks suggestions and opens pull requests
 .github/workflows/discover-tools.yml    Weekly "Possible new tools" issue
@@ -140,6 +140,7 @@ README.md                               This file
 .github/scripts/discover-tools.mjs      Finds new links in the watched lists
 .github/scripts/check-lookups.mjs       The lookup button tester
 .github/scripts/update-readme.mjs       Recounts tools for this README
+.github/tests/lookup.test.mjs           Tests for lookup.js (Node's built-in test runner, no dependencies)
 ```
 
 ### What runs automatically
@@ -147,6 +148,7 @@ README.md                               This file
 | When | What | What you see |
 |---|---|---|
 | Any change to `tools.json` | Checks it for mistakes, then updates the numbers in this README | A green ✓ or red ✗ on the commit |
+| Any pull request | Checks `tools.json` and runs the tests for the lookup code | A green ✓ or red ✗ on the pull request |
 | A suggestion is opened or edited | Checks it and previews the tool card | A comment on the issue |
 | You add the **approved** label | Adds the tool to `tools.json` | A pull request to merge |
 | Mondays, 8am Perth | Tests every tool's home page and saves the results for the site | The link status on each card, and a **Link check** issue if something's broken |

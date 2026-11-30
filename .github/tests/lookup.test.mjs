@@ -1,0 +1,289 @@
+// Tests for lookup.js: indicator detection, refang/defang, list splitting and
+// lookup links. The site (app.js) and the monthly Lookup check both use lookup.js,
+// so a mistake there breaks the lookup box for everyone.
+//
+// Run in the repo folder:   node --test .github/tests/
+// Validate runs these on every pull request. No dependencies: Node's own test runner.
+//
+// "todo" tests describe known gaps that a later change will fix. They still run
+// and are reported as TODO, but they never turn the run red. When a fix lands,
+// remove the { todo } so the test becomes a normal, blocking one.
+
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as L from "../../lookup.js";
+import { detect, refang, defang, privateIPv4, fillTemplate, lookupsFor, splitIndicators, TYPE_LABEL, LOOKUP_KEY } from "../../lookup.js";
+
+// What the lookup box does with what you paste: re-fang first, then detect.
+const read = raw => detect(refang(raw));
+
+const EICAR = {
+  md5: "44d88612fea8a8f36de82e1278abb02f",
+  sha1: "3395856ce81f2b7382dee72602f798b642f14140",
+  sha256: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+};
+
+describe("detect: recognises each indicator type", () => {
+  const cases = [
+    ["8.8.8.8", "ipv4", "8.8.8.8"],
+    ["2001:4860:4860::8888", "ipv6", "2001:4860:4860::8888"],
+    ["2001:DB8::1", "ipv6", "2001:db8::1"],
+    ["google.com", "domain", "google.com"],
+    ["Example.COM", "domain", "example.com"],
+    ["sub.example.co.uk", "domain", "sub.example.co.uk"],
+    ["https://evil.example/login", "url", "https://evil.example/login"],
+    ["www.evil.example/path", "url", "http://www.evil.example/path"],
+    [EICAR.md5, "md5", EICAR.md5],
+    [EICAR.sha1, "sha1", EICAR.sha1],
+    [EICAR.sha256, "sha256", EICAR.sha256],
+    [EICAR.sha256.toUpperCase(), "sha256", EICAR.sha256],
+    ["bob@phish.example", "email", "bob@phish.example"],
+    ["user@sub.example.co.uk", "email", "user@sub.example.co.uk"],
+    ["CVE-2021-44228", "cve", "CVE-2021-44228"],
+    ["cve-2021-44228", "cve", "CVE-2021-44228"],
+    ["CVE-2024-123456", "cve", "CVE-2024-123456"],
+  ];
+  for (const [input, type, value] of cases) {
+    test(`${input} → ${type}`, () => {
+      const hit = detect(input);
+      assert.ok(hit, `${input} wasn't recognised`);
+      assert.equal(hit.type, type);
+      assert.equal(hit.value, value);
+    });
+  }
+
+  test("a URL also gives its host, for the domain or IP lookups", () => {
+    assert.equal(detect("https://evil.example/login").host, "evil.example");
+    assert.equal(detect("http://1.2.3.4/x").host, "1.2.3.4");
+    assert.equal(detect("http://[2001:db8::1]/x").host, "2001:db8::1");
+  });
+
+  test("every type has a label and a lookup group", () => {
+    for (const type of ["ipv4", "ipv6", "domain", "url", "md5", "sha1", "sha256", "email", "cve"]) {
+      assert.ok(TYPE_LABEL[type], `no label for ${type}`);
+      assert.ok(LOOKUP_KEY[type], `no lookup group for ${type}`);
+    }
+  });
+});
+
+describe("detect: rejects things that aren't indicators", () => {
+  for (const input of ["", "hello", "1234", "a.b", "256.1.1.1", "01.2.3.4", "1.2.3", "CVE-21-1", "not an email@", "abc123"]) {
+    test(JSON.stringify(input), () => assert.equal(detect(input), null));
+  }
+});
+
+describe("refang: defanged input comes back usable", () => {
+  const cases = [
+    ["hxxps://evil[.]com", "https://evil.com"],
+    ["hxxp://evil[.]com/a", "http://evil.com/a"],
+    ["evil[.]com", "evil.com"],
+    ["evil(.)com", "evil.com"],
+    ["evil{.}com", "evil.com"],
+    ["evil [.] com", "evil.com"],
+    ["evil[dot]com", "evil.com"],
+    ["evil(dot)com", "evil.com"],
+    ["evil\\.com", "evil.com"],
+    ["bob[@]phish[.]co", "bob@phish.co"],
+    ["bob[at]phish[.]co", "bob@phish.co"],
+    ["fxp://files[.]example", "ftp://files.example"],
+    ["<https://evil.com>", "https://evil.com"],
+    ["\"8.8.8.8\",", "8.8.8.8"],
+    ["  8.8.8.8  ", "8.8.8.8"],
+    ["1[.]2[.]3[.]4", "1.2.3.4"],
+  ];
+  for (const [input, out] of cases) test(`${input} → ${out}`, () => assert.equal(refang(input), out));
+
+  test("refanged input is detected as the right type", () => {
+    assert.equal(read("hxxps://evil[.]com/x").type, "url");
+    assert.equal(read("evil [.] com").type, "domain");
+    assert.equal(read("bob[@]phish[.]co").type, "email");
+    assert.equal(read("1[.]2[.]3[.]4").type, "ipv4");
+  });
+});
+
+describe("defang: safe to paste into a ticket", () => {
+  test("URL", () => assert.equal(defang("https://evil.com/a.b", "url"), "hxxps://evil[.]com/a[.]b"));
+  test("domain", () => assert.equal(defang("evil.com", "domain"), "evil[.]com"));
+  test("IPv4", () => assert.equal(defang("1.2.3.4", "ipv4"), "1[.]2[.]3[.]4"));
+  test("email", () => assert.equal(defang("bob@phish.co", "email"), "bob[@]phish[.]co"));
+  test("hashes and CVEs are left alone", () => {
+    assert.equal(defang(EICAR.sha256, "sha256"), EICAR.sha256);
+    assert.equal(defang("CVE-2021-44228", "cve"), "CVE-2021-44228");
+  });
+  test("defanged values re-fang to the original", () => {
+    for (const [v, type] of [["https://evil.com/a.b?x=1", "url"], ["evil.com", "domain"], ["1.2.3.4", "ipv4"], ["bob@phish.co", "email"]]) {
+      assert.equal(refang(defang(v, type)), v);
+      assert.equal(read(defang(v, type)).type, type);
+    }
+  });
+});
+
+describe("privateIPv4: private and reserved addresses get the 'check your own logs' note", () => {
+  for (const ip of ["10.0.0.1", "10.255.255.255", "172.16.0.1", "172.31.255.255", "192.168.1.1", "127.0.0.1", "169.254.1.1", "100.64.0.1", "100.127.255.255", "0.0.0.0", "224.0.0.1", "255.255.255.255"]) {
+    test(`${ip} is private`, () => assert.equal(privateIPv4(ip), true));
+  }
+  for (const ip of ["8.8.8.8", "1.1.1.1", "172.15.255.255", "172.32.0.1", "100.63.255.255", "100.128.0.1", "192.169.0.1", "11.0.0.1"]) {
+    test(`${ip} is public`, () => assert.equal(privateIPv4(ip), false));
+  }
+});
+
+describe("fillTemplate: fills in lookup addresses", () => {
+  test("{value} as typed", () => assert.equal(fillTemplate("https://x.test/ip/{value}", "8.8.8.8", "ipv4"), "https://x.test/ip/8.8.8.8"));
+  test("{enc} is URL-encoded", () => assert.equal(fillTemplate("https://x.test/?q={enc}", "https://a.b/c?d=1&e=2", "url"), "https://x.test/?q=https%3A%2F%2Fa.b%2Fc%3Fd%3D1%26e%3D2"));
+  test("{enc2} is encoded twice", () => assert.equal(fillTemplate("https://x.test/{enc2}", "a/b", "url"), "https://x.test/a%252Fb"));
+  test("{hashtype}", () => assert.equal(fillTemplate("https://x.test/{hashtype}/{value}", EICAR.md5, "md5"), `https://x.test/md5/${EICAR.md5}`));
+  test("{cveyear} and {cvenum}", () => assert.equal(fillTemplate("https://x.test/{cveyear}/{cvenum}", "CVE-2021-44228", "cve"), "https://x.test/2021/2021-44228"));
+  test("every placeholder is replaced each time it appears", () => assert.equal(fillTemplate("https://x.test/{value}#{value}", "a", "domain"), "https://x.test/a#a"));
+  test("unknown placeholders are left alone (the validator rejects them)", () => assert.equal(fillTemplate("https://x.test/{foo}", "a", "domain"), "https://x.test/{foo}"));
+});
+
+describe("lookupsFor: which buttons appear, and in what order", () => {
+  const tools = [
+    { id: "alpha", name: "Alpha", lookups: { ip: "https://alpha.test/{value}", hash: { url: "https://alpha.test/h/{value}", only: ["sha256"] } } },
+    { id: "bravo", name: "Bravo", lookupLabel: "Bravo search", lookups: { ip: "https://bravo.test/{value}", domain: { url: "https://bravo.test/d/{value}", label: "Bravo DNS" } } },
+    { id: "charlie", name: "Charlie", lookups: { ip: "https://charlie.test/{value}", hash: "https://charlie.test/{hashtype}/{value}" } },
+    { id: "delta", name: "Delta" },
+  ];
+  const ids = list => list.map(l => l.id);
+
+  test("only tools with a lookup for that type", () => {
+    assert.deepEqual(ids(lookupsFor(tools, {}, "domain", "a.test")), ["bravo"]);
+  });
+  test("IPv4 and IPv6 both use the ip lookups", () => {
+    assert.deepEqual(ids(lookupsFor(tools, {}, "ipv4", "8.8.8.8")), ["alpha", "bravo", "charlie"]);
+    assert.deepEqual(ids(lookupsFor(tools, {}, "ipv6", "2001:db8::1")), ["alpha", "bravo", "charlie"]);
+  });
+  test("'only' limits a hash lookup to some hash types", () => {
+    assert.deepEqual(ids(lookupsFor(tools, {}, "sha256", EICAR.sha256)), ["alpha", "charlie"]);
+    assert.deepEqual(ids(lookupsFor(tools, {}, "md5", EICAR.md5)), ["charlie"]);
+  });
+  test("lookupOrder first, then file order", () => {
+    assert.deepEqual(ids(lookupsFor(tools, { ip: ["charlie"] }, "ipv4", "8.8.8.8")), ["charlie", "alpha", "bravo"]);
+    assert.deepEqual(ids(lookupsFor(tools, { ip: ["bravo", "alpha"] }, "ipv4", "8.8.8.8")), ["bravo", "alpha", "charlie"]);
+  });
+  test("an id in lookupOrder that isn't a tool is ignored", () => {
+    assert.deepEqual(ids(lookupsFor(tools, { ip: ["gone", "charlie"] }, "ipv4", "8.8.8.8")), ["charlie", "alpha", "bravo"]);
+  });
+  test("button label: the lookup's label, then lookupLabel, then the tool name", () => {
+    assert.equal(lookupsFor(tools, {}, "domain", "a.test")[0].label, "Bravo DNS");
+    const ip = lookupsFor(tools, {}, "ipv4", "8.8.8.8");
+    assert.equal(ip.find(l => l.id === "bravo").label, "Bravo search");
+    assert.equal(ip.find(l => l.id === "alpha").label, "Alpha");
+  });
+  test("addresses are filled in", () => {
+    assert.equal(lookupsFor(tools, {}, "md5", EICAR.md5)[0].href, `https://charlie.test/md5/${EICAR.md5}`);
+  });
+});
+
+describe("splitIndicators: bulk lookup", () => {
+  test("one per line, or separated by commas, semicolons or spaces", () => {
+    const r = splitIndicators("8.8.8.8\n1.1.1.1, evil.com; bob@phish.co CVE-2021-44228");
+    assert.deepEqual(r.hits.map(h => h.type), ["ipv4", "ipv4", "domain", "email", "cve"]);
+    assert.equal(r.tokens, 5);
+  });
+  test("defanged values with spaces stay one indicator", () => {
+    const r = splitIndicators("evil [.] com, hxxps://bad[.]example/x");
+    assert.deepEqual(r.hits.map(h => h.value), ["evil.com", "https://bad.example/x"]);
+  });
+  test("duplicates are dropped, even in different case", () => {
+    const r = splitIndicators(`8.8.8.8, 8.8.8.8, ${EICAR.md5}, ${EICAR.md5.toUpperCase()}`);
+    assert.equal(r.hits.length, 2);
+  });
+  test("anything not recognised is listed as skipped", () => {
+    const r = splitIndicators("8.8.8.8, banana, 8.8.8.8, banana");
+    assert.deepEqual(r.unknown, ["banana"]);
+    assert.equal(r.hits.length, 1);
+  });
+  test("stops at 50 and says how many were left out", () => {
+    const list = Array.from({ length: 60 }, (_, i) => `8.8.${Math.floor(i / 250)}.${i % 250}`).join("\n");
+    const r = splitIndicators(list);
+    assert.equal(r.hits.length, 50);
+    assert.equal(r.more, 10);
+  });
+  test("a single indicator is one token", () => {
+    assert.equal(splitIndicators("8.8.8.8").tokens, 1);
+    assert.equal(splitIndicators("").hits.length, 0);
+  });
+});
+
+// The real tool list, with the same harmless samples the monthly Lookup check uses.
+describe("tools.json: every lookup button builds a working address", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  const samples = [
+    ["ipv4", "8.8.8.8"], ["ipv6", "2001:4860:4860::8888"], ["domain", "google.com"],
+    ["url", "https://www.google.com/"], ["md5", EICAR.md5], ["sha1", EICAR.sha1],
+    ["sha256", EICAR.sha256], ["email", "test@example.com"], ["cve", "CVE-2021-44228"],
+  ];
+  for (const [type, value] of samples) {
+    test(`${type} ${value}`, () => {
+      assert.equal(detect(value).type, type, "sample isn't detected as its own type");
+      const links = lookupsFor(data.tools, data.lookupOrder, type, value);
+      // One button per tool with a lookup for this type (respecting "only" on hash lookups).
+      const expected = data.tools.filter(t => {
+        const raw = t.lookups && t.lookups[LOOKUP_KEY[type]];
+        if (!raw) return false;
+        const only = typeof raw === "object" ? raw.only : undefined;
+        return !Array.isArray(only) || only.includes(type);
+      }).map(t => t.id);
+      assert.deepEqual([...links.map(l => l.id)].sort(), [...expected].sort(), `${type} buttons don't match the tools with a ${type} lookup`);
+      for (const l of links) {
+        const where = `${l.id}: ${l.href}`;
+        assert.ok(l.label && l.label.trim(), `${l.id} has no button label`);
+        assert.equal(new URL(l.href).protocol, "https:", where);
+        assert.doesNotMatch(l.href, /\{(value|enc2|enc|hashtype|cveyear|cvenum)\}/, `placeholder left in ${where}`);
+      }
+    });
+  }
+
+  test("buttons follow lookupOrder", () => {
+    for (const [type, value] of samples) {
+      const links = lookupsFor(data.tools, data.lookupOrder, type, value).map(l => l.id);
+      const wanted = (data.lookupOrder[LOOKUP_KEY[type]] || []).filter(id => links.includes(id));
+      assert.deepEqual(links.slice(0, wanted.length), wanted, `${type} buttons are out of order`);
+    }
+  });
+});
+
+// ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
+describe("known gaps", () => {
+  test("internal hostnames aren't treated as public domains", { todo: "item 2: internal-name guard" }, () => {
+    for (const h of ["dc01.corp.local", "printer.lan", "fileserver.internal", "nas.home.arpa"]) {
+      assert.notEqual(read(h)?.type, "domain", h);
+    }
+  });
+  test("file names aren't treated as domains", { todo: "item 2: real list of domain endings" }, () => {
+    for (const f of ["invoice.pdf", "setup.exe", "payload.ps1", "report.docx"]) assert.notEqual(read(f)?.type, "domain", f);
+  });
+  test("private IPv6 addresses get the 'check your own logs' note", { todo: "item 2: private IPv6" }, () => {
+    for (const ip of ["fe80::1", "fc00::5", "fd12:3456::1", "::1"]) assert.equal(L.privateIPv6?.(ip), true, ip);
+    assert.equal(L.privateIPv6?.("2001:4860:4860::8888"), false);
+  });
+  test("Microsoft Safe Links: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
+    const wrapped = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example%2Flogin&data=05%7C01";
+    assert.equal(read(wrapped)?.host, "evil.example");
+  });
+  test("Proofpoint URL Defense: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
+    assert.equal(read("https://urldefense.com/v3/__https://evil.example/login__;!!abc123$")?.host, "evil.example");
+  });
+  test("hxxps[:]// and hxxps[://] are re-fanged", { todo: "item 4: paste anything" }, () => {
+    assert.equal(refang("hxxps[:]//evil[.]com"), "https://evil.com");
+    assert.equal(refang("hxxps[://]evil[.]com"), "https://evil.com");
+  });
+  test("HXXPS:// becomes https:// (not httpS://)", { todo: "item 4: paste anything" }, () => {
+    assert.equal(refang("HXXPS://evil[.]com"), "https://evil.com");
+  });
+  test("a trailing full stop doesn't hide an indicator", { todo: "item 4: paste anything" }, () => {
+    assert.equal(read("evil.example.")?.type, "domain");
+    assert.equal(read("10.1.2.3.")?.type, "ipv4");
+  });
+  test("IP:port and domain:port are recognised", { todo: "item 4: paste anything" }, () => {
+    assert.equal(read("1.2.3.4:8080")?.type, "ipv4");
+    assert.equal(read("evil.com:443")?.type, "domain");
+  });
+  test("indicators are pulled out of a sentence", { todo: "item 4: paste anything" }, () => {
+    const text = `The user clicked hxxps://login-micros0ft[.]com/auth, then evil.example. was contacted from 10.1.2.3. The attachment invoice.pdf had SHA256 ${EICAR.sha256}.`;
+    const found = splitIndicators(text).hits.map(h => `${h.type} ${h.value}`);
+    assert.deepEqual(found, ["url https://login-micros0ft.com/auth", "domain evil.example", "ipv4 10.1.2.3", `sha256 ${EICAR.sha256}`]);
+  });
+});

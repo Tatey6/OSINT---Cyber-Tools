@@ -1,8 +1,8 @@
 name: Validate tools.json
 
 # Runs on every pull request, and on direct commits that change tools.json.
-# A red ✗ next to the commit means something in tools.json needs fixing;
-# open the run to see a plain-English list of what's wrong.
+# A red ✗ next to the commit means something in tools.json needs fixing, or a
+# change to lookup.js broke one of its tests; open the run to see which.
 on:
   push:
     paths: ["tools.json", ".github/scripts/validate-tools.mjs"]
@@ -25,3 +25,7 @@ jobs:
 
       - name: Check tools.json
         run: node .github/scripts/validate-tools.mjs
+
+      # Tests for lookup.js (the lookup box's code). Known gaps show as TODO and never fail the run.
+      - name: Test the lookup code
+        run: node --test ".github/tests/*.test.mjs"
