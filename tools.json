@@ -441,6 +441,17 @@
       "added": "2026-11-29"
     },
     {
+      "id": "mitre-atlas",
+      "name": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org",
+      "desc": "MITRE's ATT&CK-style knowledge base of how attackers target and misuse AI systems (prompt injection, poisoning, model theft, agent abuse), with real-world case studies and mitigations. Use it to map an AI-related incident to technique IDs or threat-model an AI system.",
+      "cats": ["intel"],
+      "tags": ["intel"],
+      "opsec": "reference",
+      "opsecNote": "",
+      "added": "2026-11-30"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
