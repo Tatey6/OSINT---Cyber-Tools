@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261201";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261202";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -42,6 +42,13 @@ export function lookupsFor(tools, lookupOrder, type, value) {
   const order = (lookupOrder && lookupOrder[key]) || [];
   const rank = id => { const i = order.indexOf(id); return i === -1 ? order.length : i; };
   return out.map((l, i) => ({ l, i })).sort((a, b) => rank(a.l.id) - rank(b.l.id) || a.i - b.i).map(x => x.l);
+}
+
+// "Passive only" in the sidebar also applies to the lookup box: keep the buttons of
+// tools rated passive or reference, drop the ones rated public or active.
+export function passiveOnly(links, tools) {
+  const ok = new Set(tools.filter(t => t.opsec === "passive" || t.opsec === "reference").map(t => t.id));
+  return links.filter(l => ok.has(l.id));
 }
 
 export function refang(raw) {

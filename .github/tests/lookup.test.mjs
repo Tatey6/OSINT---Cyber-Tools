@@ -397,6 +397,32 @@ describe("unwrapping Safe Links, Google redirects and Proofpoint", () => {
   });
 });
 
+// ── "Passive only" also filters the lookup buttons ──
+describe("passiveOnly: the lookup buttons Passive only keeps", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  const rating = Object.fromEntries(data.tools.map(t => [t.id, t.opsec]));
+  const samples = [["ipv4", "8.8.8.8"], ["domain", "google.com"], ["url", "https://www.google.com/"], ["sha256", EICAR.sha256], ["md5", EICAR.md5], ["email", "test@example.com"], ["cve", "CVE-2021-44228"]];
+  test("keeps only tools rated passive or reference, in the same order", () => {
+    for (const [type, value] of samples) {
+      const all = lookupsFor(data.tools, data.lookupOrder, type, value);
+      const kept = L.passiveOnly(all, data.tools);
+      for (const l of kept) assert.ok(["passive", "reference"].includes(rating[l.id]), `${type}: ${l.id} is ${rating[l.id]}`);
+      assert.deepEqual(kept.map(l => l.id), all.map(l => l.id).filter(id => ["passive", "reference"].includes(rating[id])), `${type}: order changed`);
+    }
+  });
+  test("drops the public and active ones (VirusTotal, URLScan, MXToolbox…)", () => {
+    const ids = (type, value) => L.passiveOnly(lookupsFor(data.tools, data.lookupOrder, type, value), data.tools).map(l => l.id);
+    for (const id of ids("domain", "google.com")) assert.ok(!["virustotal", "urlscan", "mxtoolbox"].includes(id), id);
+    const all = lookupsFor(data.tools, data.lookupOrder, "sha256", EICAR.sha256).map(l => l.id);
+    const kept = ids("sha256", EICAR.sha256);
+    assert.ok(all.length > kept.length, "nothing was dropped for a hash");
+    assert.ok(kept.length > 0, "no passive hash lookups left");
+  });
+  test("a tool missing from the list is dropped (cautious)", () => {
+    assert.deepEqual(L.passiveOnly([{ id: "gone", label: "Gone", href: "https://x.test/" }], data.tools), []);
+  });
+});
+
 // ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
 describe("known gaps", () => {
   test("hxxps[:]// and hxxps[://] are re-fanged", { todo: "item 4: paste anything" }, () => {

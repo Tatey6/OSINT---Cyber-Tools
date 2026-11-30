@@ -306,6 +306,9 @@ kbd {
 }
 .pivot-link:hover { border-color: var(--brand); color: var(--brand-text); }
 .pivot-link svg { width: 12px; height: 12px; opacity: 0.55; }
+.pivot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--op); flex: none; }
+.pivot-warn.is-info { background: var(--brand-soft); border-left-color: var(--brand); }
+.pivot-warn .link-btn { font-size: inherit; }
 .bulk-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .bulk-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .bulk-item[open] { border-color: var(--line-strong); }
