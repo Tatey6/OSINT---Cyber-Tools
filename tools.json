@@ -452,6 +452,39 @@
       "added": "2026-11-30"
     },
     {
+      "id": "lolbas",
+      "name": "LOLBAS",
+      "url": "https://lolbas-project.github.io",
+      "desc": "Built-in Windows programs, scripts and libraries that attackers abuse to download files, run code or bypass controls (living off the land), with example commands, ATT&CK mappings and detections. Check a suspicious command line here.",
+      "cats": ["intel"],
+      "tags": ["intel"],
+      "opsec": "reference",
+      "opsecNote": "",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "gtfobins",
+      "name": "GTFOBins",
+      "url": "https://gtfobins.org",
+      "desc": "Unix and Linux programs that can be abused to break out of restricted shells, escalate privileges, transfer files or keep access, with example commands. The Linux counterpart to LOLBAS.",
+      "cats": ["intel"],
+      "tags": ["intel"],
+      "opsec": "reference",
+      "opsecNote": "",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "ransomware-live",
+      "name": "Ransomware.live",
+      "url": "https://www.ransomware.live",
+      "desc": "Tracks ransomware leak sites: recent victims, group profiles and statistics, updated around the clock. Use it to check whether an organisation has been listed and what a group has been doing.",
+      "cats": ["intel", "breach"],
+      "tags": ["intel", "breach"],
+      "opsec": "passive",
+      "opsecNote": "Searches Ransomware.live's existing records; leak sites are never visited by you.",
+      "added": "2026-11-30"
+    },
+    {
       "id": "whiteintel",
       "name": "WhiteIntel",
       "url": "https://whiteintel.io/",
@@ -616,6 +649,59 @@
       "opsec": "reference",
       "opsecNote": "Runs entirely in your browser; nothing you paste is sent to a server.",
       "added": "2026-11-29"
+    },
+    {
+      "id": "triage",
+      "name": "Triage",
+      "url": "https://tria.ge/reports/public",
+      "desc": "Recorded Future's public malware sandbox. Search existing reports by hash, family or tag to see what a sample does, where it connects and its extracted malware config, without running it yourself.",
+      "cats": ["malware"],
+      "tags": ["malware", "sandbox"],
+      "opsec": "public",
+      "opsecNote": "Public reports show the sample, its hashes and full results to anyone. Searching sends nothing; submitting a file needs a free account and makes it public.",
+      "lookups": {
+        "hash": "https://tria.ge/s?q={hashtype}:{value}"
+      },
+      "added": "2026-11-30"
+    },
+    {
+      "id": "circl-hashlookup",
+      "name": "CIRCL hashlookup",
+      "url": "https://hashlookup.circl.lu",
+      "desc": "Check whether a file hash belongs to known software (the NSRL and other libraries of legitimate files), with its file name and product. Use it to rule out normal system files quickly. Results are raw JSON.",
+      "cats": ["malware"],
+      "tags": ["malware"],
+      "opsec": "passive",
+      "opsecNote": "Searches CIRCL's existing database; nothing is published.",
+      "lookups": {
+        "hash": "https://hashlookup.circl.lu/lookup/{hashtype}/{value}"
+      },
+      "added": "2026-11-30"
+    },
+    {
+      "id": "no-more-ransom",
+      "name": "No More Ransom",
+      "url": "https://www.nomoreransom.org/en/decryption-tools.html",
+      "desc": "Free decryption tools for ransomware families, from the project run by Europol, the Dutch police and security companies. Check here for a working decryptor before anyone considers paying.",
+      "cats": ["malware"],
+      "tags": ["malware"],
+      "opsec": "reference",
+      "opsecNote": "Browsing the decryptor list sends nothing. Its Crypto Sheriff page uploads two encrypted files and the ransom note to identify the family: never upload client files.",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "loldrivers",
+      "name": "LOLDrivers",
+      "url": "https://www.loldrivers.io",
+      "desc": "Catalogue of vulnerable and malicious Windows drivers that attackers load to switch off security tools (BYOVD), with hashes, CVEs and ready-made detections. Check a suspicious .sys file's hash here.",
+      "cats": ["malware"],
+      "tags": ["malware"],
+      "opsec": "passive",
+      "opsecNote": "Search runs in your browser against LOLDrivers' own list, but the page address, including what you searched, is sent to Google Analytics.",
+      "lookups": {
+        "hash": "https://www.loldrivers.io/?q={enc}"
+      },
+      "added": "2026-11-30"
     },
     {
       "id": "shodan",
@@ -995,6 +1081,17 @@
       "opsec": "public",
       "opsecNote": "The domain you check gets a public report page and can appear in the recent-scans list on the home page. The check also queries the domain's DNS records live.",
       "added": "2026-11-24"
+    },
+    {
+      "id": "microsoft-message-header-analyzer",
+      "name": "Microsoft Message Header Analyzer",
+      "url": "https://mha.azurewebsites.net",
+      "desc": "Paste an email's headers to see each relay hop with its delay, plus SPF, DKIM, DMARC and anti-spam results, in readable tables. Microsoft's open-source tool for phishing and mail delivery investigations.",
+      "cats": ["email"],
+      "tags": ["email"],
+      "opsec": "reference",
+      "opsecNote": "Runs in your browser: the headers you paste aren't sent to a server (checked 30 Nov 2026). The page does load Microsoft usage telemetry.",
+      "added": "2026-11-30"
     }
   ]
 }
