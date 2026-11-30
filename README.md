@@ -39,6 +39,7 @@ Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CV
 - **Copy** and **Copy defanged** buttons give you a clean or ticket-safe version of the indicator.
 - **Private addresses and internal names are caught.** IPs like `10.x.x.x`, `192.168.x.x` or `fe80::1`, names like `dc01.corp.local` or `printer.lan`, file names like `invoice.pdf`, and links to any of these get a note to check your own logs instead, and no lookup buttons. Public tools have no data on them, and searching would put them in those tools' logs. A name counts as public only if it ends in a real domain ending from IANA's list.
 - **Lookups are passive only.** Every button searches data the tool already holds. None of them tell a service to scan or visit the indicator.
+- **Every button shows its tool's OPSEC rating** as a coloured dot (the same colours as the cards); hover for the rating and the tool's note.
 
 ### Bulk lookup
 Paste a list of indicators, one per line or separated by commas or spaces, straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Duplicates are dropped, anything not recognised is listed as skipped, and up to 50 are handled at once. Nothing is opened or sent until you click a button.
@@ -55,7 +56,7 @@ Every tool card shows how the tool handles what you give it, with a short note o
 | ⚪ **Reference** | No indicator needed | 16 |
 <!-- /OPSEC-TABLE -->
 
-The **Passive only** filter shows just the passive and reference tools, which is a safe default view for newer analysts.
+The **Passive only** filter shows just the passive and reference tools, which is a safe default view for newer analysts. It applies to the indicator lookup too: buttons for tools rated Submissions public or Contacts target are hidden, with a note saying how many and a **Show all tools** link.
 
 ### Link status
 Each card shows the result of the latest weekly link check, such as **✓ Link OK · 30 Nov**, **Can't auto-check** (the site blocks automated checks) or a warning if the link has broken or moved. Hover over it for details.

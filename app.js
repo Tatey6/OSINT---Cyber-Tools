@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261201";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261202";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -255,6 +255,7 @@ function selectFilter(btn) {
   btn.setAttribute("aria-current", "true");
   activeCat = btn.dataset.cat;
   render();
+  if (pivotInput.value.trim()) renderPivot();   // "Passive only" also filters the lookup buttons
 }
 document.querySelector(".sidebar").addEventListener("click", e => {
   const btn = e.target.closest(".filter-btn");
@@ -356,11 +357,26 @@ document.getElementById("import-file").addEventListener("change", e => {
 // addresses) lives in lookup.js, shared with the monthly lookup check.
 function lookupsFor(type, value) { return sharedLookupsFor(TOOLS, LOOKUP_ORDER, type, value); }
 
+// Each lookup button carries its tool's OPSEC colour (dot), with the rating and note on hover.
+// With "Passive only" on, buttons of tools rated public or active are left out and counted.
+let passiveHidden = 0;
 function pivotGroup(title, type, value) {
-  const links = lookupsFor(type, value).map(l =>
-    `<a class="pivot-link" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" data-tool="${esc(l.id)}">${esc(l.label)}${ICON.open}</a>`
-  ).join("");
+  const all = lookupsFor(type, value);
+  const shown = activeCat === "passive" ? passiveOnly(all, TOOLS) : all;
+  passiveHidden += all.length - shown.length;
+  const links = shown.map(l => {
+    const t = toolById(l.id);
+    const op = t && OPSEC_LABEL[t.opsec] ? t.opsec : "reference";
+    const tip = OPSEC_LABEL[op] + (t && t.opsecNote ? `: ${t.opsecNote}` : "");
+    return `<a class="pivot-link op-${op}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" data-tool="${esc(l.id)}" title="${esc(tip)}"><span class="pivot-dot" aria-hidden="true"></span>${esc(l.label)}<span class="visually-hidden"> (${OPSEC_LABEL[op]})</span>${ICON.open}</a>`;
+  }).join("");
   return links ? `<div class="pivot-group"><div class="pivot-group-title">${title}</div><div class="pivot-links">${links}</div></div>` : "";
+}
+function countLinks(html) { return (html.match(/class="pivot-link /g) || []).length; }
+function passiveNote() {
+  if (activeCat !== "passive" || !passiveHidden) return "";
+  const n = passiveHidden;
+  return `<p class="pivot-warn is-info"><strong>Passive only</strong> is on, so ${n} button${n === 1 ? "" : "s"} for tools rated Submissions public or Contacts target ${n === 1 ? "is" : "are"} hidden. <button type="button" class="link-btn" id="pivot-show-all">Show all tools</button></p>`;
 }
 function hostGroup(h, label) {
   if (isIPv4(h)) return privateIPv4(h) ? "" : pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv4", h);
@@ -464,7 +480,9 @@ function renderPivot() {
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
     ${["ipv4","ipv6","domain","url","email"].includes(hit.kind || hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
   </div>`;
+  passiveHidden = 0;
   html += pivotGroups(hit);
+  html += passiveNote();
   out.innerHTML = html;
 }
 
@@ -484,9 +502,10 @@ function renderBulk(out, bulk) {
   </div>`;
   if (bulk.more) html += `<p class="pivot-warn">Showing the first ${n}. ${bulk.more} more were left out; look them up in smaller batches.</p>`;
   if (bulk.unknown.length) html += `<p class="pivot-warn">Not recognised, so skipped: <code>${bulk.unknown.slice(0, 10).map(esc).join("</code>, <code>")}</code>${bulk.unknown.length > 10 ? ` and ${bulk.unknown.length - 10} more` : ""}.</p>`;
-  html += `<div class="bulk-list">` + bulk.hits.map(h => {
+  passiveHidden = 0;
+  const rows = `<div class="bulk-list">` + bulk.hits.map(h => {
     const body = pivotGroups(h);
-    const count = body.split('class="pivot-link"').length - 1;
+    const count = countLinks(body);
     const status = h.type === "internal" ? "not public, no lookups"
       : h.type === "wrapped" ? (count ? `protected link, ${count} lookup${count === 1 ? "" : "s"} for its domain` : "protected link, no lookups")
       : isPrivateIP(h) ? "private address" : `${count} lookup${count === 1 ? "" : "s"}${h.via ? " (unwrapped)" : ""}`;
@@ -495,6 +514,7 @@ function renderBulk(out, bulk) {
       <div class="bulk-body">${body}</div>
     </details>`;
   }).join("") + `</div>`;
+  html += passiveNote() + rows;
   out.innerHTML = html;
 }
 
@@ -521,6 +541,7 @@ pivotInput.addEventListener("paste", e => {
 pivotInput.addEventListener("keydown", e => { if (e.key === "Escape") { pivotInput.value = ""; renderPivot(); } });
 document.getElementById("pivot-clear").addEventListener("click", () => { pivotInput.value = ""; renderPivot(); pivotInput.focus(); });
 document.getElementById("pivot-out").addEventListener("click", e => {
+  if (e.target.id === "pivot-show-all") { setFilter("all"); return; }
   if (bulkCurrent && e.target.id === "bulk-copy") { copyText(bulkCurrent.map(h => h.value).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length}`)); return; }
   if (bulkCurrent && e.target.id === "bulk-copy-defanged") { copyText(bulkCurrent.map(defangHit).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length} defanged`)); return; }
   if (!pivotCurrent) return;
