@@ -34,6 +34,7 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CVE ID. The page detects what it is and shows one-click lookups in every relevant tool.
 
 - **Defanged input works.** `hxxps://evil[.]com` and `bob[@]phish[.]co` are re-fanged automatically.
+- **Safe Links and Proofpoint links are unwrapped.** Paste a Microsoft Safe Links (email or Teams), Google redirect or Proofpoint URL Defense link and the lookups go to the real link inside, decoded in your browser. The wrapped link itself is never looked up: it can identify the person the email was sent to. Mimecast links keep the real link on Mimecast's servers, so they get a note instead (plus the destination domain's lookups when the link shows it).
 - **It pivots a step further.** A URL also gives lookups for its domain, and an email also gives lookups for the sender's domain.
 - **Copy** and **Copy defanged** buttons give you a clean or ticket-safe version of the indicator.
 - **Private addresses and internal names are caught.** IPs like `10.x.x.x`, `192.168.x.x` or `fe80::1`, names like `dc01.corp.local` or `printer.lan`, file names like `invoice.pdf`, and links to any of these get a note to check your own logs instead, and no lookup buttons. Public tools have no data on them, and searching would put them in those tools' logs. A name counts as public only if it ends in a real domain ending from IANA's list.

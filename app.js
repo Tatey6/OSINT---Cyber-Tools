@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, privateIPv4, privateIPv6, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261130";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261201";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -365,13 +365,27 @@ function pivotGroup(title, type, value) {
 function hostGroup(h, label) {
   if (isIPv4(h)) return privateIPv4(h) ? "" : pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv4", h);
   if (isIPv6(h)) return privateIPv6(h) ? "" : pivotGroup(`${label} IP <code>${esc(h)}</code>`, "ipv6", h);
-  if (isDomain(h)) return pivotGroup(`${label} domain <code>${esc(h)}</code>`, "domain", h.toLowerCase());
+  if (isDomain(h) && isPublicName(h)) return pivotGroup(`${label} domain <code>${esc(h)}</code>`, "domain", h.toLowerCase());
   return "";
 }
 
 // What to call an indicator: an internal one is named after what it looks like ("Domain (not public)").
 function labelFor(hit) {
   return hit.type === "internal" ? `${TYPE_LABEL[hit.kind] || "Name"} (not public)` : TYPE_LABEL[hit.type];
+}
+const NO_BUTTONS = new Set(["internal", "wrapped"]);
+// "unwrapped from Microsoft Safe Links": shown next to a link that was inside a protection wrapper.
+function viaNote(hit) {
+  return hit.via ? `<span class="pivot-refanged" title="The link inside was decoded in your browser; nothing was sent anywhere. The wrapped link itself isn't looked up: it can identify the person the email was sent to.">unwrapped from ${esc(hit.via.join(" → "))}</span>` : "";
+}
+// A protection wrapper whose real link can't be read here (Mimecast, or a damaged link).
+function wrappedNote(hit) {
+  const why = hit.by === "Mimecast"
+    ? "Mimecast keeps the real link on its own servers, so it can't be unwrapped here."
+    : `This is a ${esc(hit.by)} link, but the real link couldn't be read from it.`;
+  let html = `<p class="pivot-warn">${why} The protected link itself isn't looked up: it can identify the person the email was sent to, and opening it goes through ${esc(hit.by.replace(/ (Safe Links|URL Defense|redirect)$/, ""))}. Look in your mail security console for where it leads.</p>`;
+  if (hit.domain) html += hostGroup(hit.domain, "The link says it goes to this");
+  return html;
 }
 function isPrivateIP(hit) {
   return (hit.type === "ipv4" && privateIPv4(hit.value)) || (hit.type === "ipv6" && privateIPv6(hit.value));
@@ -391,6 +405,8 @@ function pivotGroups(hit) {
   let html = "";
   if (hit.type === "internal") {
     html += notPublicNote(hit);
+  } else if (hit.type === "wrapped") {
+    html += wrappedNote(hit);
   } else if (isPrivateIP(hit)) {
     html += `<p class="pivot-warn">This is a private or reserved address. Public tools have no data on it, so check your own logs and asset inventory instead.</p>`;
   } else if (hit.type === "ipv4" || hit.type === "ipv6") {
@@ -441,9 +457,10 @@ function renderPivot() {
   pivotCurrent = hit;
   const wasFanged = clean !== raw.trim();
   let html = `<div class="pivot-detect">
-    <span class="pivot-type${hit.type === "internal" ? " bad" : ""}">${esc(labelFor(hit))}</span>
+    <span class="pivot-type${NO_BUTTONS.has(hit.type) ? " bad" : ""}">${esc(labelFor(hit))}</span>
     <span class="pivot-value">${esc(hit.value)}</span>
-    ${wasFanged ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
+    ${viaNote(hit)}
+    ${wasFanged && !hit.via ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
     ${["ipv4","ipv6","domain","url","email"].includes(hit.kind || hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
   </div>`;
@@ -470,9 +487,11 @@ function renderBulk(out, bulk) {
   html += `<div class="bulk-list">` + bulk.hits.map(h => {
     const body = pivotGroups(h);
     const count = body.split('class="pivot-link"').length - 1;
-    const status = h.type === "internal" ? "not public, no lookups" : isPrivateIP(h) ? "private address" : `${count} lookup${count === 1 ? "" : "s"}`;
+    const status = h.type === "internal" ? "not public, no lookups"
+      : h.type === "wrapped" ? (count ? `protected link, ${count} lookup${count === 1 ? "" : "s"} for its domain` : "protected link, no lookups")
+      : isPrivateIP(h) ? "private address" : `${count} lookup${count === 1 ? "" : "s"}${h.via ? " (unwrapped)" : ""}`;
     return `<details class="bulk-item">
-      <summary><span class="pivot-type${h.type === "internal" ? " bad" : ""}">${esc(labelFor(h))}</span><span class="pivot-value">${esc(h.value)}</span><span class="bulk-count">${status}</span></summary>
+      <summary><span class="pivot-type${NO_BUTTONS.has(h.type) ? " bad" : ""}">${esc(labelFor(h))}</span><span class="pivot-value">${esc(h.value)}</span><span class="bulk-count">${status}</span></summary>
       <div class="bulk-body">${body}</div>
     </details>`;
   }).join("") + `</div>`;

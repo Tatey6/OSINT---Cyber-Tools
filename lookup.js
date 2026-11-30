@@ -10,11 +10,11 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261130";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261201";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
-export const TYPE_LABEL = { ipv4:"IPv4 address", ipv6:"IPv6 address", domain:"Domain", url:"URL", md5:"MD5 hash", sha1:"SHA-1 hash", sha256:"SHA-256 hash", email:"Email address", cve:"CVE", internal:"Not public" };
+export const TYPE_LABEL = { ipv4:"IPv4 address", ipv6:"IPv6 address", domain:"Domain", url:"URL", md5:"MD5 hash", sha1:"SHA-1 hash", sha256:"SHA-256 hash", email:"Email address", cve:"CVE", internal:"Not public", wrapped:"Protected link" };
 
 export function fillTemplate(tpl, value, type) {
   const E = encodeURIComponent;
@@ -60,9 +60,9 @@ export function defang(v, type) {
   if (["ipv4","ipv6","domain","email"].includes(type)) return v.replace(/\./g, "[.]").replace(/@/g, "[@]");
   return v;
 }
-// Defang a detected indicator; an "internal" one is defanged as what it looks like (URL, domain, email).
+// Defang a detected indicator; an "internal" or "wrapped" one is defanged as what it looks like (URL, domain, email).
 export function defangHit(hit) {
-  return defang(hit.value, hit.type === "internal" ? hit.kind : hit.type);
+  return defang(hit.value, hit.kind || hit.type);
 }
 export function isIPv4(v) {
   const m = v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -118,7 +118,75 @@ function notPublic(hit, host) {
   return { ...base, why: "name", ending: /(^|\.)home\.arpa$/.test(host) ? "home.arpa" : host.split(".").pop() };
 }
 
-export function detect(v) {
+// ── Link-protection wrappers ──
+// Microsoft Safe Links, Google redirects and Proofpoint URL Defense keep the real link
+// inside their own address, so it's decoded here, in the browser: nothing is sent anywhere.
+// Lookups then go to the real link. The wrapped link itself is never looked up: it can
+// identify the person the email was sent to, and opening it goes through the vendor.
+// Mimecast keeps the real link on its own servers; at most its address shows the domain.
+
+// Proofpoint URL Defense v3: "*" stands for one character and "**X" for a run of
+// characters, taken in order from the base64 block after "__;" (Proofpoint's own
+// decoder: run length 2 for "A", 3 for "B", … up to "_").
+const V3_RUNS = Object.fromEntries([..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"].map((c, i) => [c, i + 2]));
+function base64UrlText(s) {
+  let b = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (b.length % 4) b += "=";
+  return new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+}
+function unescapeHtml(s) {
+  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch(e) { return s; }
+}
+function proofpoint(full, path) {
+  const v3 = full.match(/\/v3\/__(.+?)__;(.*?)!/);
+  if (v3) {
+    const chars = Array.from(base64UrlText(v3[2]));
+    let i = 0;
+    return safeDecode(v3[1]).replace(/\*(\*.)?/g, tok => {
+      if (tok === "*") return chars[i++] ?? "";
+      const n = V3_RUNS[tok[2]] ?? 0;
+      const run = chars.slice(i, i + n).join("");
+      i += n;
+      return run;
+    });
+  }
+  const v2 = path.startsWith("/v2/") && full.match(/[?&]u=(.+?)&[dc]=/);
+  if (v2) return unescapeHtml(safeDecode(v2[1].replace(/-/g, "%").replace(/_/g, "/")));
+  const v1 = path.startsWith("/v1/") && full.match(/[?&]u=(.+?)&k=/);
+  if (v1) return unescapeHtml(safeDecode(v1[1]));
+  return null;
+}
+
+// What's inside a protection wrapper: { by, url } when the real link can be read,
+// { by, url: null, domain } when it can't (domain only if the wrapper shows one), or null.
+export function unwrapLink(full) {
+  let u;
+  try { u = new URL(full); } catch(e) { return null; }
+  const host = u.hostname.toLowerCase(), param = k => u.searchParams.get(k);
+  if (/(^|\.)safelinks\.protection\.outlook\.com$/.test(host) ||
+      (host === "statics.teams.cdn.office.net" && /\/safelinks\//i.test(u.pathname))) {
+    return { by: "Microsoft Safe Links", url: param("url") || null };
+  }
+  if (/^(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(host) && u.pathname === "/url") {
+    const url = param("q") || param("url");
+    return url && /^[a-z][a-z0-9+.-]*:\//i.test(url) ? { by: "Google redirect", url } : null;
+  }
+  if (host === "urldefense.proofpoint.com" || host === "urldefense.com") {
+    let url = null;
+    try { url = proofpoint(full, u.pathname); } catch(e) {}
+    return { by: "Proofpoint URL Defense", url };
+  }
+  if ((/^protect(-[a-z]+)?\.mimecast\.com$/.test(host) || /(^|\.)mimecastprotect\.com$/.test(host)) && u.pathname.startsWith("/s/")) {
+    const d = (param("domain") || "").toLowerCase();
+    return { by: "Mimecast", url: null, domain: isDomain(d) ? d : null };
+  }
+  return null;
+}
+
+export function detect(v, depth = 0) {
   if (/^CVE-\d{4}-\d{4,}$/i.test(v)) return { type: "cve", value: v.toUpperCase() };
   if (/^[a-f0-9]{32}$/i.test(v)) return { type: "md5", value: v.toLowerCase() };
   if (/^[a-f0-9]{40}$/i.test(v)) return { type: "sha1", value: v.toLowerCase() };
@@ -131,11 +199,22 @@ export function detect(v) {
   }
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || (/^[^\s\/]+\/\S*/.test(v) && isDomain(v.split("/")[0]))) {
     const full = /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : "http://" + v;
+    let hit = null;
     try {
       const u = new URL(full);
-      const hit = { type: "url", value: full, host: u.hostname.replace(/^\[|\]$/g, "") };
-      return notPublic(hit, hit.host) || hit;
+      hit = { type: "url", value: full, host: u.hostname.replace(/^\[|\]$/g, "") };
     } catch(e) {}
+    if (hit) {
+      // A protection wrapper: look up the link inside (up to 3 wrappers deep), never the wrapper.
+      const w = unwrapLink(full);
+      if (w) {
+        const innerRaw = w.url ? w.url.trim().replace(/^(https?):\/(?!\/)/i, "$1://") : "";   // v3 links sometimes have "https:/"
+        const inner = innerRaw && depth < 3 ? detect(innerRaw, depth + 1) : null;
+        if (inner) return { ...inner, via: [w.by, ...(inner.via || [])], wrapped: full };
+        return { type: "wrapped", kind: "url", value: full, host: hit.host, by: w.by, decoded: !!w.url, domain: w.domain || null };
+      }
+      return notPublic(hit, hit.host) || hit;
+    }
   }
   if (isDomain(v)) {
     const hit = { type: "domain", value: v.toLowerCase().replace(/\.$/, "") };
@@ -146,9 +225,12 @@ export function detect(v) {
 
 // Bulk lookup: split pasted text into indicators (one per line, or separated by
 // commas, semicolons or spaces). Defanged forms are re-fanged first, so
-// "evil [.] com" stays one indicator. Duplicates are dropped.
+// "evil [.] com" stays one indicator. Duplicates are dropped. A semicolon inside a
+// link (Proofpoint's "__;") doesn't split it.
 export function splitIndicators(raw, max = 50) {
-  const tokens = refang(raw).split(/[\s,;]+/).map(t => refang(t)).filter(Boolean);
+  const tokens = refang(raw).split(/[\s,]+/)
+    .flatMap(t => /:\/\//.test(t) ? [t] : t.split(";"))
+    .map(t => refang(t)).filter(Boolean);
   const seen = new Set(), hits = [], unknown = [];
   let more = 0;
   for (const t of tokens) {

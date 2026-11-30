@@ -323,15 +323,82 @@ describe("not public: a warning instead of lookups", () => {
   });
 });
 
+// ── Link-protection wrappers: lookups go to the real link inside, never the wrapper ──
+describe("unwrapping Safe Links, Google redirects and Proofpoint", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  const buttons = hit => lookupsFor(data.tools, data.lookupOrder, hit.type, hit.value);
+  const SL = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example.com%2Flogin%3Fa%3D1%26b%3D2&data=05%7C02%7Cbob%40contoso.com%7Cabc&sdata=xyz&reserved=0";
+  const cases = [
+    // [wrapped link, real link, wrapper]
+    [SL, "https://evil.example.com/login?a=1&b=2", "Microsoft Safe Links"],
+    ["hxxps://nam12[.]safelinks[.]protection[.]outlook[.]com/?url=https%3A%2F%2Fevil.example.com%2F&data=05", "https://evil.example.com/", "Microsoft Safe Links"],
+    ["https://statics.teams.cdn.office.net/evergreen-assets/safelinks/1/atp-safelinks.html?url=https%3A%2F%2Fevil.example.com%2Fx&locale=en-us", "https://evil.example.com/x", "Microsoft Safe Links"],
+    ["https://www.google.com/url?q=https://evil.example.com/page&sa=D&source=editors", "https://evil.example.com/page", "Google redirect"],
+    ["https://www.google.com.au/url?sa=t&url=https%3A%2F%2Fevil.example.com%2F&usg=AOv", "https://evil.example.com/", "Google redirect"],
+    // Proofpoint's own published examples (v2, v3, v3 with a "*" token)
+    ["https://urldefense.proofpoint.com/v2/url?u=http-3A__www.example.org_url&d=BwdwBAg&c=TIwfCwdwWnrHy3gMA_uzZorHPsT2wfwvKrwfU", "http://www.example.org/url", "Proofpoint URL Defense"],
+    ["https://urldefense.com/v3/__http://www.example.com__;!!foo!bar$", "http://www.example.com", "Proofpoint URL Defense"],
+    ["https://urldefense.com/v3/__https://google.com:443/search?q=a*test&gs=ps__;Kw!-612Flbf0JvQ3kNJkRi5Jg!Ue6tQ$", "https://google.com:443/search?q=a+test&gs=ps", "Proofpoint URL Defense"],
+    ["https://urldefense.com/v3/__https://evil.example.com/login__;!!abc123$", "https://evil.example.com/login", "Proofpoint URL Defense"],
+    ["https://urldefense.com/v3/__https://evil.example.com/login**Aid=1__;P3E!!x$", "https://evil.example.com/login?qid=1", "Proofpoint URL Defense"],
+    ["https://urldefense.com/v3/__https:/evil.example.com/login__;!!abc!def$", "https://evil.example.com/login", "Proofpoint URL Defense"],
+    ["https://urldefense.proofpoint.com/v1/url?u=http%3A%2F%2Fevil.example.com%2Fa&k=abc", "http://evil.example.com/a", "Proofpoint URL Defense"],
+  ];
+  for (const [wrapped, real, by] of cases) {
+    test(`${by}: ${real}`, () => {
+      const hit = read(wrapped);
+      assert.equal(hit?.type, "url", wrapped);
+      assert.equal(hit.value, real);
+      assert.deepEqual(hit.via, [by]);
+      const links = buttons(hit);
+      assert.ok(links.length > 0, "the real link gets lookups");
+      for (const l of links) assert.doesNotMatch(l.href, /safelinks|urldefense|google\.com(\.au)?%2Furl|google\.com(\.au)?\/url/i, `the wrapper leaked into ${l.href}`);
+    });
+  }
+  test("a wrapper inside a wrapper (Safe Links around Proofpoint)", () => {
+    const hit = read("https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Furldefense.proofpoint.com%2Fv2%2Furl%3Fu%3Dhttps-3A__evil.example.com_x%26d%3DDw%26c%3Dabc&data=05");
+    assert.equal(hit.value, "https://evil.example.com/x");
+    assert.deepEqual(hit.via, ["Microsoft Safe Links", "Proofpoint URL Defense"]);
+  });
+  test("a wrapped internal link still gets the 'not public' guard", () => {
+    const hit = read("https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fintranet.corp.local%2Fx&data=05");
+    assert.equal(hit.type, "internal");
+    assert.deepEqual(hit.via, ["Microsoft Safe Links"]);
+    assert.equal(buttons(hit).length, 0);
+  });
+  test("a wrapper whose real link can't be read gets no lookups at all", () => {
+    for (const [u, by, domain] of [
+      ["https://nam12.safelinks.protection.outlook.com/?data=05%7C02", "Microsoft Safe Links", null],
+      ["https://protect-au.mimecast.com/s/AbCdEfGhIj?domain=evil.example.com", "Mimecast", "evil.example.com"],
+      ["https://url.au.m.mimecastprotect.com/s/F6rYCAW0hl6wn3CQg3QZ", "Mimecast", null],
+      ["https://urldefense.com/v9/__nonsense", "Proofpoint URL Defense", null],
+    ]) {
+      const hit = read(u);
+      assert.equal(hit?.type, "wrapped", u);
+      assert.equal(hit.by, by);
+      assert.equal(hit.domain, domain);
+      assert.equal(buttons(hit).length, 0, `${u} got lookup buttons`);
+      assert.match(L.defangHit(hit), /^hxxps:\/\//);
+    }
+  });
+  test("ordinary links on the same sites aren't touched", () => {
+    for (const u of ["https://www.google.com/search?q=evil", "https://outlook.com/", "https://www.mimecast.com/products/"]) {
+      const hit = read(u);
+      assert.equal(hit.type, "url", u);
+      assert.equal(hit.via, undefined);
+    }
+  });
+  test("bulk lookup: a Proofpoint link stays one indicator (its ';' isn't a separator)", () => {
+    const r = splitIndicators("https://urldefense.com/v3/__http://www.example.com__;!!foo!bar$");
+    assert.equal(r.tokens, 1);
+    assert.deepEqual(r.hits.map(h => h.value), ["http://www.example.com"]);
+    const list = splitIndicators(`${SL}\n8.8.8.8; evil.com`);
+    assert.deepEqual(list.hits.map(h => h.type), ["url", "ipv4", "domain"]);
+  });
+});
+
 // ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
 describe("known gaps", () => {
-  test("Microsoft Safe Links: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
-    const wrapped = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example.com%2Flogin&data=05%7C01";
-    assert.equal(read(wrapped)?.host, "evil.example.com");
-  });
-  test("Proofpoint URL Defense: lookups go to the real link, not the wrapper", { todo: "item 3: unwrap safe links" }, () => {
-    assert.equal(read("https://urldefense.com/v3/__https://evil.example.com/login__;!!abc123$")?.host, "evil.example.com");
-  });
   test("hxxps[:]// and hxxps[://] are re-fanged", { todo: "item 4: paste anything" }, () => {
     assert.equal(refang("hxxps[:]//evil[.]com"), "https://evil.com");
     assert.equal(refang("hxxps[://]evil[.]com"), "https://evil.com");
