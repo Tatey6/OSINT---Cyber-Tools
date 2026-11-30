@@ -19,8 +19,10 @@ const MIN_SCORE = 4;           // how cyber-relevant a link must look to make th
 const MAX_BODY = 60000;        // GitHub's issue limit is 65,536 characters
 
 // ════════ Reading a list ════════
+// Code hosts are skipped (they're repos to download, not websites), but GitHub Pages
+// sites (*.github.io) are not: many browser tools live there (CyberChef, LOLBAS).
 const SKIP_HOSTS = [
-  "github.com", "gitlab.com", "bitbucket.org", "githubusercontent.com", "github.io", "gist.github.com",
+  "github.com", "gitlab.com", "bitbucket.org", "githubusercontent.com", "gist.github.com",
   "youtube.com", "youtu.be", "twitter.com", "x.com", "t.me", "telegram.me", "facebook.com", "instagram.com",
   "linkedin.com", "reddit.com", "medium.com", "substack.com", "discord.gg", "discord.com",
   "wikipedia.org", "archive.org", "web.archive.org", "google.com", "docs.google.com", "goo.gl", "bit.ly",
