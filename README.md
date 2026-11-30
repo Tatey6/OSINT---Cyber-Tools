@@ -117,7 +117,7 @@ index.html                              The page layout and its security policy
 styles.css                              The styles
 app.js                                  The site's code
 lookup.js                               Indicator detection and lookup links, shared with the lookup tester
-tlds.js                                 The list of public domain endings (from IANA), used to spot internal names
+tlds.js                                 The list of public domain endings (from IANA), used to spot internal names; refreshed monthly by a robot
 theme.js                                Applies your light or dark theme before the page draws
 fonts/                                  Self-hosted fonts (Archivo, JetBrains Mono) and their SIL Open Font Licences
 tools.json                              The tool list, categories and lookup links
@@ -134,6 +134,7 @@ README.md                               This file
 .github/workflows/discover-tools.yml    Weekly "Possible new tools" issue
 .github/workflows/lookup-check.yml      Monthly test of every lookup button
 .github/workflows/update-readme.yml     Keeps the numbers in this README up to date
+.github/workflows/update-tlds.yml       Monthly refresh of tlds.js from IANA's list (opens a pull request)
 .github/dependabot.yml                  Monthly updates for the workflows' building blocks
 .github/scripts/validate-tools.mjs      The tools.json checker
 .github/scripts/check-links.mjs         The link checker
@@ -141,7 +142,9 @@ README.md                               This file
 .github/scripts/discover-tools.mjs      Finds new links in the watched lists
 .github/scripts/check-lookups.mjs       The lookup button tester
 .github/scripts/update-readme.mjs       Recounts tools for this README
+.github/scripts/update-tlds.mjs         Compares tlds.js with IANA's list and adds new endings
 .github/tests/lookup.test.mjs           Tests for lookup.js (Node's built-in test runner, no dependencies)
+.github/tests/update-tlds.test.mjs      Tests for the domain-endings refresh
 ```
 
 ### What runs automatically
@@ -155,6 +158,7 @@ README.md                               This file
 | Mondays, 8am Perth | Tests every tool's home page and saves the results for the site | The link status on each card, and a **Link check** issue if something's broken |
 | Mondays, 9am Perth | Looks for new tools in curated lists | A **Possible new tools** issue |
 | 1st of the month, 10am Perth | Tests every lookup button | A **Lookup check** issue, only if something's broken |
+| 15th of the month, 10am Perth | Compares the list of public domain endings (`tlds.js`) with IANA's and adds any new ones | A pull request to merge, only if IANA has new endings |
 | Monthly | Checks the workflows' building blocks for updates | A Dependabot pull request, only if there's an update |
 
 No frameworks, no build step, no dependencies and no outside resources: the fonts are hosted here too, so opening the site doesn't contact any other server. A strict Content Security Policy only lets the page load its own files, and other sites aren't told you came from here. GitHub Pages serves the files directly and redeploys about a minute after each commit.
