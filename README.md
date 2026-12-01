@@ -134,7 +134,7 @@ README.md                               This file
 .github/workflows/link-check.yml        Weekly link-check schedule
 .github/workflows/suggestions.yml       Checks suggestions and opens pull requests
 .github/workflows/discover-tools.yml    Weekly "Possible new tools" issue
-.github/workflows/lookup-check.yml      Monthly test of every lookup button
+.github/workflows/lookup-check.yml      Monthly test of every lookup button, reading each page in headless Chrome
 .github/workflows/update-readme.yml     Keeps the numbers in this README up to date
 .github/workflows/update-tlds.yml       Monthly refresh of tlds.js from IANA's list (opens a pull request)
 .github/dependabot.yml                  Monthly updates for the workflows' building blocks
@@ -159,7 +159,7 @@ README.md                               This file
 | You add the **approved** label | Adds the tool to `tools.json` | A pull request to merge |
 | Mondays, 8am Perth | Tests every tool's home page and saves the results for the site | The link status on each card, and a **Link check** issue if something's broken |
 | Mondays, 9am Perth | Looks for new tools in curated lists | A **Possible new tools** issue |
-| 1st of the month, 10am Perth | Tests every lookup button | A **Lookup check** issue, only if something's broken |
+| 1st of the month, 10am Perth | Tests every lookup button and reads each results page (and each home page) in a headless browser | A **Lookup check** issue, only if something's broken or changed |
 | 15th of the month, 10am Perth | Compares the list of public domain endings (`tlds.js`) with IANA's and adds any new ones | A pull request to merge, only if IANA has new endings |
 | Monthly | Checks the workflows' building blocks for updates | A Dependabot pull request, only if there's an update |
 
