@@ -2,12 +2,24 @@ name: Lookup check
 
 # On the 1st of each month, tests every indicator lookup button with a harmless
 # sample indicator (8.8.8.8, google.com, the EICAR test hash, Log4Shell's CVE).
+# Each sample page is also opened in headless Chrome (already on GitHub's
+# runners) and its text is read, to catch "No valid query" and sign-in pages;
+# every home page is read for a login form too.
 # Opens one issue if any are broken or have changed, updates it while they stay
-# broken, and closes it once everything passes.
+# broken, and closes it once everything passes. "Worth a look" findings are
+# listed in the issue and the run summary but don't open the issue by themselves.
+#
+# Run it by hand: Actions -> Lookup check -> Run workflow. Tick "Dry run" to
+# only see the report (in the run summary) without touching any issue.
 on:
   schedule:
     - cron: "0 2 1 * *"   # 1st of the month, 02:00 UTC (10am Perth)
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: report only, don't open, update or close the issue"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,20 +32,24 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # the browser opens outside pages; keep no GitHub token on disk
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
-      - name: Test every lookup button
+      - name: Test every lookup button and read the pages
         run: node .github/scripts/check-lookups.mjs
 
       - name: Open, update or close the lookup-check issue
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           source lookup-summary.env
           gh label create lookup-check --color fbca04 --description "Automated report of broken lookup buttons" --force
