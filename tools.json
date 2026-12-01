@@ -1103,6 +1103,17 @@
       "opsec": "active",
       "opsecNote": "The SSL, security-header, redirect and tech-stack checks connect to the site. DNS and mail checks ask public DNS resolvers (from your browser and their server), which see the name you look up.",
       "added": "2026-12-01"
+    },
+    {
+      "id": "sendfinery",
+      "name": "Sendfinery",
+      "url": "https://sendfinery.com",
+      "desc": "Checks a domain's SPF, DKIM, DMARC and MX records in one pass, follows every SPF include and counts the 10 DNS lookups SPF allows. Also reads email headers. Free, no signup",
+      "cats": ["email", "domain"],
+      "tags": ["email", "domain"],
+      "opsec": "active",
+      "opsecNote": "Asks Quad9 and Cloudflare for the domain's DNS records live, so its name servers see the queries (from those resolvers, not you). Pasted email headers are sent to Sendfinery's server (they say not stored); for headers with client details use Microsoft Message Header Analyzer.",
+      "added": "2026-12-01"
     }
   ]
 }
