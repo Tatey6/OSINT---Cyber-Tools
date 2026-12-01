@@ -1092,6 +1092,17 @@
       "opsec": "reference",
       "opsecNote": "Runs in your browser: the headers you paste aren't sent to a server (checked 30 Nov 2026). The page does load Microsoft usage telemetry.",
       "added": "2026-11-30"
+    },
+    {
+      "id": "the-network-tools",
+      "name": "The Network Tools",
+      "url": "https://thenetworktools.com/",
+      "desc": "Ad-free DNS, MX, SPF/DKIM/DMARC email security, SSL certificate, HTTP security headers, BGP/IP, DNSBL blacklist, subdomain CT, and ICANN RDAP lookup suite (47+ free web tools, no signup)",
+      "cats": ["email", "domain"],
+      "tags": ["email", "domain"],
+      "opsec": "active",
+      "opsecNote": "The SSL, security-header, redirect and tech-stack checks connect to the site. DNS and mail checks ask public DNS resolvers (from your browser and their server), which see the name you look up.",
+      "added": "2026-12-01"
     }
   ]
 }
