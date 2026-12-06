@@ -9,7 +9,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { lookupsToCheck, homesToCheck, classify, showsSample, readPage, report, startBrowser, checkItem, SAMPLES } from "../scripts/check-lookups.mjs";
+import { lookupsToCheck, homesToCheck, classify, showsSample, readPage, report, startBrowser, checkItem, robotsGetLogin, ROBOTS_GET_LOGIN, SAMPLES } from "../scripts/check-lookups.mjs";
 
 const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
 const item = (over = {}) => ({ tool: "Example", id: "example", kind: "ip", sample: "8.8.8.8", url: "https://lookup.example.com/ip/8.8.8.8", ...over });
@@ -116,6 +116,24 @@ describe("readPage (the page in a browser)", () => {
   });
 });
 
+describe("sites that send only robots to a login page (LeakIX, 6 Dec)", () => {
+  const login = { level: "changed", reason: "Now redirects to a login or sign-up page: https://leakix.net/auth/login" };
+  test("LeakIX's login page is couldn't verify, with the hand-check note", () => {
+    const v = robotsGetLogin(item({ id: "leakix", tool: "LeakIX" }), login);
+    assert.equal(v.level, "blocked");
+    assert.match(v.reason, /checked by hand on 6 Dec 2026/);
+  });
+  test("any other tool sent to a login page still opens the issue", () => {
+    assert.equal(robotsGetLogin(item(), login).level, "changed");
+  });
+  test("LeakIX moving to another site still opens the issue", () => {
+    assert.equal(robotsGetLogin(item({ id: "leakix" }), { level: "changed", reason: "Now redirects to another site: https://x.example.net/" }).level, "changed");
+  });
+  test("every tool named in the list exists", () => {
+    for (const id of Object.keys(ROBOTS_GET_LOGIN)) assert.ok(data.tools.some(t => t.id === id), id);
+  });
+});
+
 describe("report", () => {
   const rows = [
     { ...item({ tool: "A|B" }), level: "broken", reason: "HTTP 404" },
@@ -158,11 +176,13 @@ const PAGES = {
   "/bot": `<title>Just a moment...</title><p>Checking if the site connection is secure</p>`,
   "/home-login": `<h1>Tool</h1><form><input type=password></form>`,
   "/home-modal": `<h1>Tool</h1><div style="display:none"><input type=password></div>`,
+  "/robots-login": `<h1>Host 8.8.8.8</h1>`,
 };
 const EXPECT = {
   "/ok-js": "ok", "/novalid": "changed", "/gate": "changed", "/gate-with-sample": "look", "/js-login": "changed",
   "/js-home": "changed", "/empty": "look", "/hidden": "look", "/shadow": "ok", "/alert": "ok", "/bot": "blocked",
   "/json": "ok", "/missing": "broken", "/redirect-other": "changed",
+  "/robots-login": "ok", "/302-login": "changed",
 };
 
 describe("in headless Chrome (RUN_BROWSER_TESTS=1)", { skip: !process.env.RUN_BROWSER_TESTS && "set RUN_BROWSER_TESTS=1 to run" }, () => {
@@ -170,6 +190,9 @@ describe("in headless Chrome (RUN_BROWSER_TESTS=1)", { skip: !process.env.RUN_BR
     const server = createServer((req, res) => {
       const p = req.url.split("?")[0];
       if (p === "/json") { res.writeHead(200, { "content-type": "application/json" }); return res.end('{"ip":"8.8.8.8","asn":15169}'); }
+      // Sends plain requests (no browser navigation headers) to the login page, like LeakIX does to robots.
+      if (p === "/robots-login" && req.headers["sec-fetch-dest"] !== "document") { res.writeHead(302, { location: "/login" }); return res.end(); }
+      if (p === "/302-login") { res.writeHead(302, { location: "/login" }); return res.end(); }
       if (p === "/redirect-other") { res.writeHead(302, { location: `http://localhost:${server.address().port}/` }); return res.end(); }
       if (!(p in PAGES)) { res.writeHead(404); return res.end("Not found"); }
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -185,6 +208,8 @@ describe("in headless Chrome (RUN_BROWSER_TESTS=1)", { skip: !process.env.RUN_BR
         return [p, r.level, r.reason];
       }));
       for (const [p, level, reason] of got) assert.equal(level, EXPECT[p], `${p}: ${reason}`);
+      const leakix = await checkItem(item({ id: "leakix", tool: "LeakIX", url: base + "/302-login" }), browser);
+      assert.equal(leakix.level, "blocked", leakix.reason);
       const homes = await Promise.all(["/home-login", "/home-modal", "/js-login"].map(p => checkItem(item({ tool: p, kind: "home", sample: "", url: base + p }), browser)));
       assert.deepEqual(homes.map(h => h.level), ["look", "ok", "look"], homes.map(h => h.reason).join(" / "));
     } finally {

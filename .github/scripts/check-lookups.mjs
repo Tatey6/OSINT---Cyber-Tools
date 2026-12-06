@@ -321,13 +321,30 @@ export async function checkItem(item, browser) {
     let r = await fetchOnce(item.url);
     c = classify(item, r);
     if (c.level === "broken") { await sleep(5000); r = await fetchOnce(item.url); c = classify(item, r); }
-    if (c.level === "broken" || c.level === "changed" || !browser) return { ...item, ...c };
+    if (c.level === "broken" || !browser) return robotsGetLogin(item, c);
   }
   const page = await browser.read(item.url, item.kind === "home" ? { maxWait: 10000, minWait: 3000 } : { sample: item.sample, maxWait: 12000 });
   const v = readPage(item, page);
+  // The plain request was sent to a login page, the home page or another site. Some sites do that
+  // to robots only (LeakIX, 6 Dec), so the real browser has the last word: if it shows the sample, it's fine.
+  if (c && c.level === "changed")
+    return v.level === "ok" ? { ...item, level: "ok", reason: `${v.reason} in a browser (plain requests are sent elsewhere)` } : robotsGetLogin(item, c);
   // The address answered but the browser couldn't load or got a bot check: keep what we know.
   if (c && v.level === "blocked") return { ...item, level: c.level === "ok" ? "blocked" : c.level, reason: c.level === "ok" ? `${c.reason}, but ${v.reason.charAt(0).toLowerCase()}${v.reason.slice(1)}` : c.reason };
   return { ...item, ...v };
+}
+
+// Sites that send robots (even the headless browser) to a login page although people get results
+// signed out, checked by hand. Only used when both checks land on the login page: the lookup is then
+// "couldn't verify", with this note, instead of opening the issue every month. Re-check at each review.
+export const ROBOTS_GET_LOGIN = {
+  leakix: "LeakIX sends robots to its login page; the host page worked signed out when checked by hand on 6 Dec 2026",
+};
+
+export function robotsGetLogin(item, c) {
+  const note = ROBOTS_GET_LOGIN[item.id];
+  if (note && c.level === "changed" && /login|sign-up|sign in/i.test(c.reason)) return { ...item, level: "blocked", reason: `${c.reason} (${note})` };
+  return { ...item, ...c };
 }
 
 export function report(results, runUrl = "", note = "") {
