@@ -1,5 +1,5 @@
 {
-  "checked": "2026-11-30",
+  "checked": "2026-12-07",
   "tools": {
     "abuseipdb": "blocked",
     "any-run": "ok",
@@ -11,7 +11,7 @@
     "circl-hashlookup": "ok",
     "cisco-talos": "ok",
     "cloudflare-radar": "blocked",
-    "crt-sh": "ok",
+    "crt-sh": "dead",
     "cve-details": "blocked",
     "cyberchef": "ok",
     "cybergordon": "ok",
@@ -60,6 +60,7 @@
     "sans-internet-storm-center": "ok",
     "scanify-link-expander": "ok",
     "securityheaders": "blocked",
+    "sendfinery": "ok",
     "shodan": "blocked",
     "shodan-cvedb": "ok",
     "site-shot": "ok",
@@ -68,6 +69,7 @@
     "spoofcheck": "ok",
     "ssl-labs": "ok",
     "sucuri-sitecheck": "ok",
+    "the-network-tools": "ok",
     "threat-intelligence-platform": "ok",
     "threatfox": "ok",
     "tormap": "ok",
