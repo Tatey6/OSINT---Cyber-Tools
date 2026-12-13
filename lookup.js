@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261213";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261214";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -51,15 +51,19 @@ export function passiveOnly(links, tools) {
   return links.filter(l => ok.has(l.id));
 }
 
+// Clean up one pasted value: drop the quotes, brackets and sentence punctuation around it
+// (a full stop, comma, "!" or "?" at the end), then undo common defanging:
+// "hxxps[:]//evil[.]com." → "https://evil.com". A trailing ":" is kept (IPv6 "fe80::").
 export function refang(raw) {
   return raw.trim()
-    .replace(/^[<"'`(\[]+|[>"'`),;\]]+$/g, "")
-    .replace(/\b(hxxp|hxtp|h\*\*p|meow)(s?):\/\//gi, (m, a, sec) => "http" + sec + "://")
+    .replace(/^[<"'`(\[{]+|[>"'`)\]},;.!?]+$/g, "")
+    .replace(/\[:\/\/\]/g, "://")
+    .replace(/\[:\]/g, ":")
+    .replace(/\[\/\]/g, "/")
+    .replace(/\b(hxxp|hxtp|h\*\*p|meow)(s?):\/\//gi, (m, a, sec) => "http" + sec.toLowerCase() + "://")
     .replace(/\bfxp:\/\//gi, "ftp://")
     .replace(/\s*[\[\(\{]\s*(\.|dot)\s*[\]\)\}]\s*/gi, ".")
     .replace(/\s*[\[\(\{]\s*(@|at)\s*[\]\)\}]\s*/gi, "@")
-    .replace(/\[:\]/g, ":")
-    .replace(/\[\/\]/g, "/")
     .replace(/\\\./g, ".");
 }
 export function defang(v, type) {
@@ -201,6 +205,12 @@ export function detect(v, depth = 0) {
   if (/^[a-f0-9]{64}$/i.test(v)) return { type: "sha256", value: v.toLowerCase() };
   if (isIPv4(v)) return { type: "ipv4", value: v };
   if (isIPv6(v)) return { type: "ipv6", value: v.toLowerCase() };
+  // host:port, as in firewall and proxy logs: look up the host and note the port.
+  const hostPort = depth < 3 && v.match(/^([^\s:\/@]+):(\d{1,5})$/);
+  if (hostPort && +hostPort[2] <= 65535 && (isIPv4(hostPort[1]) || isDomain(hostPort[1]))) {
+    const inner = detect(hostPort[1], depth + 1);
+    if (inner) return { ...inner, port: hostPort[2] };
+  }
   if (/^[^\s@]+@[^\s@]+$/.test(v) && isDomain(v.split("@")[1])) {
     const hit = { type: "email", value: v };
     return notPublic(hit, v.split("@")[1].toLowerCase()) || hit;
@@ -232,17 +242,23 @@ export function detect(v, depth = 0) {
 }
 
 // Bulk lookup: split pasted text into indicators (one per line, or separated by
-// commas, semicolons or spaces). Defanged forms are re-fanged first, so
-// "evil [.] com" stays one indicator. Duplicates are dropped. A semicolon inside a
-// link (Proofpoint's "__;") doesn't split it.
+// commas, semicolons or spaces), so a list or a sentence from a ticket both work.
+// Defanged forms are re-fanged first, so "evil [.] com" stays one indicator.
+// Duplicates are dropped. A semicolon inside a link (Proofpoint's "__;") doesn't split it.
+// Log fields like "src=10.0.0.5" are read as their value. Plain words, numbers and labels
+// ("clicked", "SHA256", "443", "IP:", "e.g.") are only counted (words); anything with an
+// indicator's punctuation (. @ : / \) that still wasn't recognised is listed (unknown),
+// so a mistyped indicator such as "1.2.3" doesn't go unnoticed.
+const PLAIN_WORD = /^(?:[^.@:\/\\]{1,20}:?|(?:[a-z]\.)+[a-z]?)$/i;
 export function splitIndicators(raw, max = 50) {
   const tokens = refang(raw).split(/[\s,]+/)
     .flatMap(t => /:\/\//.test(t) ? [t] : t.split(";"))
-    .map(t => refang(t)).filter(Boolean);
+    .map(t => refang(refang(t).replace(/^[a-z][\w.-]{0,30}=(?=\S)/i, ""))).filter(Boolean);
   const seen = new Set(), hits = [], unknown = [];
-  let more = 0;
+  let more = 0, words = 0;
   for (const t of tokens) {
     const hit = detect(t);
+    if (!hit && PLAIN_WORD.test(t)) { words++; continue; }
     const key = hit ? hit.type + " " + hit.value : "? " + t;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -250,5 +266,5 @@ export function splitIndicators(raw, max = 50) {
     if (hits.length >= max) { more++; continue; }
     hits.push(hit);
   }
-  return { tokens: tokens.length, hits, unknown, more };
+  return { tokens: tokens.length, hits, unknown, more, words };
 }

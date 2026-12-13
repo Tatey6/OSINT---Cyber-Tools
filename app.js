@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261213";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261214";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -457,10 +457,14 @@ function renderPivot() {
 
   bulkCurrent = null;
   const bulk = splitIndicators(raw);
-  if (bulk.tokens > 1 && bulk.hits.length) return renderBulk(out, bulk);
+  // Several indicators, or one plus something that looked like an indicator but wasn't: list them.
+  if (bulk.hits.length > 1 || (bulk.tokens > 1 && bulk.hits.length && (bulk.unknown.length || bulk.more))) return renderBulk(out, bulk);
 
+  // One indicator: the whole input, or the only one found in a sentence or log line
+  // ("IP: 8.8.8.8", "src=10.0.0.5:51234"), straight to its buttons.
   const clean = refang(raw);
-  const hit = detect(clean);
+  const fromText = bulk.tokens > 1;
+  const hit = fromText ? bulk.hits[0] : (detect(clean) || bulk.hits[0]);
   const type = hit ? hit.type : "none";
   out.classList.toggle("anim", type !== lastPivotType);   // animate only when the result type changes
   lastPivotType = type;
@@ -476,7 +480,9 @@ function renderPivot() {
     <span class="pivot-type${NO_BUTTONS.has(hit.type) ? " bad" : ""}">${esc(labelFor(hit))}</span>
     <span class="pivot-value">${esc(hit.value)}</span>
     ${viaNote(hit)}
-    ${wasFanged && !hit.via ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
+    ${fromText ? `<span class="pivot-refanged">found in your text${bulk.words ? `, ${bulk.words} word${bulk.words === 1 ? "" : "s"} ignored` : ""}</span>`
+      : wasFanged && !hit.via ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
+    ${hit.port ? `<span class="pivot-refanged">port ${esc(hit.port)} left out</span>` : ""}
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
     ${["ipv4","ipv6","domain","url","email"].includes(hit.kind || hit.type) ? `<button class="btn small" type="button" id="pivot-copy-defanged">Copy defanged</button>` : ""}
   </div>`;
@@ -495,8 +501,9 @@ function renderBulk(out, bulk) {
   for (const h of bulk.hits) counts[labelFor(h)] = (counts[labelFor(h)] || 0) + 1;
   const n = bulk.hits.length;
   let html = `<div class="pivot-detect">
-    <span class="pivot-type">${n} indicators</span>
+    <span class="pivot-type">${n} indicator${n === 1 ? "" : "s"}</span>
     <span>${Object.entries(counts).map(([k, v]) => `${v} × ${esc(k)}`).join(" · ")}</span>
+    ${bulk.words ? `<span class="pivot-refanged">${bulk.words} word${bulk.words === 1 ? "" : "s"} ignored</span>` : ""}
     <button class="btn small" type="button" id="bulk-copy">Copy all</button>
     <button class="btn small" type="button" id="bulk-copy-defanged">Copy all defanged</button>
   </div>`;
