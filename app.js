@@ -259,8 +259,17 @@ function selectFilter(btn) {
   btn.setAttribute("aria-current", "true");
   activeCat = btn.dataset.cat;
   showCatInAddress(activeCat);
+  revealChip(btn);
   render();
   if (pivotInput.value.trim()) renderPivot();   // "Passive only" also filters the lookup buttons
+}
+// On a phone the filters are rows of chips that scroll sideways: bring the chosen one into sight
+// (only the row scrolls, never the page).
+function revealChip(btn) {
+  const list = btn.closest(".filter-list");
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+  const lr = list.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  if (br.left < lr.left || br.right > lr.right) list.scrollLeft += br.left - lr.left - 12;
 }
 // The chosen view goes in the address (…/#cat=malware) so it can be linked or bookmarked. Nothing else does.
 function showCatInAddress(cat) {
