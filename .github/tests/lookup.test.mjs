@@ -343,6 +343,9 @@ describe("unwrapping Safe Links, Google redirects and Proofpoint", () => {
     ["https://urldefense.com/v3/__https://evil.example.com/login**Aid=1__;P3E!!x$", "https://evil.example.com/login?qid=1", "Proofpoint URL Defense"],
     ["https://urldefense.com/v3/__https:/evil.example.com/login__;!!abc!def$", "https://evil.example.com/login", "Proofpoint URL Defense"],
     ["https://urldefense.proofpoint.com/v1/url?u=http%3A%2F%2Fevil.example.com%2Fa&k=abc", "http://evil.example.com/a", "Proofpoint URL Defense"],
+    // HTML entities in the wrapped link: "&amp;" becomes "&", and "&amp;lt;" stays "&lt;" (CodeQL alert #1)
+    ["https://urldefense.proofpoint.com/v1/url?u=http%3A%2F%2Fevil.example.com%2Fa%3Fx%3D1%26amp%3By%3D2&k=abc", "http://evil.example.com/a?x=1&y=2", "Proofpoint URL Defense"],
+    ["https://urldefense.proofpoint.com/v1/url?u=http%3A%2F%2Fevil.example.com%2Fa%3Fq%3D%26amp%3Blt%3B&k=abc", "http://evil.example.com/a?q=&lt;", "Proofpoint URL Defense"],
   ];
   for (const [wrapped, real, by] of cases) {
     test(`${by}: ${real}`, () => {

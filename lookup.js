@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261202";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261213";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -141,8 +141,9 @@ function base64UrlText(s) {
   while (b.length % 4) b += "=";
   return new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
 }
+// &amp; goes last: decoding it first would turn "&amp;lt;" into "<" instead of "&lt;".
 function unescapeHtml(s) {
-  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 function safeDecode(s) {
   try { return decodeURIComponent(s); } catch(e) { return s; }

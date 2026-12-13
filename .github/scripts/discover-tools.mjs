@@ -34,10 +34,11 @@ export const hostOf = u => { try { return new URL(u).hostname.toLowerCase().repl
 const skippedHost = h => SKIP_HOSTS.some(s => h === s || h.endsWith("." + s));
 export const normUrl = u => { try { const p = new URL(u); return (hostOf(u) + p.pathname.replace(/\/+$/, "") + p.search).toLowerCase(); } catch { return u.toLowerCase(); } };
 
-const stripMd = s => s
+// HTML tags, removed again until none are left (one pass can leave a tag behind).
+const stripTags = s => { let prev; do { prev = s; s = s.replace(/<[^>]+>/g, ""); } while (s !== prev); return s; };
+const stripMd = s => stripTags(s
   .replace(/!\[[^\]]*\]\([^)]*\)/g, "")              // images
-  .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")           // links → text
-  .replace(/<[^>]+>/g, "")                           // html tags
+  .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"))          // links → text
   .replace(/[*_`~]/g, "")
   .replace(/^\s*[-*+|>]\s*/, "").replace(/\s*\|\s*$/, "")
   .replace(/\s*\|\s*/g, " — ")
@@ -111,7 +112,7 @@ export function score(l) {
 }
 
 // ════════ The issue ════════
-const cell = s => String(s || "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = s => String(s || "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 export function suggestLink(repo, l) {
   const p = new URLSearchParams({ template: "suggest-tool.yml", title: `Suggest: ${l.name}`, name: l.name, url: l.url, desc: l.desc });
   return `https://github.com/${repo}/issues/new?${p.toString()}`;

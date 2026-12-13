@@ -67,7 +67,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
 
 const by = lvl => results.filter(r => r.level === lvl).sort((a, b) => a.name.localeCompare(b.name));
 const dead = by("dead"), moved = by("moved"), blocked = by("blocked"), ok = by("ok");
-const clean = s => s.replace(/\|/g, "\\|");
+const clean = s => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 const table = rows => ["| Tool | URL | Result |", "|---|---|---|",
   ...rows.map(r => `| ${clean(r.name)} | ${r.url} | ${clean(r.reason)} |`)].join("\n");
 
