@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261216";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261217";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -296,4 +296,14 @@ export function markdownTable(hits) {
   const cell = s => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
   return ["| Type | Indicator (defanged) | Note |", "|---|---|---|",
     ...hits.map(h => `| ${cell(hitLabel(h))} | ${cell(defangHit(h))} | ${cell(hitNote(h))} |`)].join("\n");
+}
+
+// ── "Report a problem" (item 11) ──
+// The link on each tool's card: a new issue from the "Report a problem" form with the tool
+// filled in. GitHub only pre-fills text fields this way (title and the "tool" input).
+export const REPO_URL = "https://github.com/Tatey6/OSINT---Cyber-Tools";
+export const REPORT_TEMPLATE = "report-problem.yml";
+export function reportProblemUrl(tool) {
+  const q = { template: REPORT_TEMPLATE, title: `Problem: ${tool.name}`, tool: `${tool.name} (${tool.id})` };
+  return `${REPO_URL}/issues/new?` + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 }

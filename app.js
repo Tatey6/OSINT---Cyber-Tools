@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261216";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, reportProblemUrl, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261217";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -112,6 +112,7 @@ function commitNote(id, text) {
 
 // ══════════ Render ══════════
 const ICON = {
+  flag: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2 3 2 3H3.5"/></svg>`,
   star: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2.5l1.545 3.13 3.455.502-2.5 2.437.59 3.44L8 10.385l-3.09 1.624.59-3.44L3 6.132l3.455-.502L8 2.5z"/></svg>`,
   note: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.75.75L4 10l7.5-7.5z"/><path d="M10 4l2 2"/></svg>`,
   copy: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M3 11V3a1 1 0 011-1h8"/></svg>`,
@@ -190,6 +191,7 @@ function render() {
         <div class="card-actions">
           <button class="btn-icon note-btn${note ? " has-note" : ""}" data-id="${id}" title="${note ? "Edit note" : "Add note"}" aria-label="${note ? "Edit" : "Add"} note for ${n}">${ICON.note}</button>
           <button class="btn-icon copy-btn" data-url="${esc(t.url)}" title="Copy URL" aria-label="Copy URL for ${n}">${ICON.copy}</button>
+          <a class="btn-icon report-btn" href="${esc(reportProblemUrl(t))}" target="_blank" rel="noopener noreferrer" title="Report a problem with ${n}" aria-label="Report a problem with ${n} (opens a GitHub issue form)">${ICON.flag}</a>
           <a class="btn-icon open-btn" data-tool="${id}" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="Open ${n}" aria-label="Open ${n} in a new tab">${ICON.open}</a>
           <button class="btn-icon star-btn${isFav ? " starred" : ""}" data-id="${id}" title="${isFav ? "Remove from favourites" : "Add to favourites"}" aria-label="${isFav ? "Remove" : "Add"} ${n} ${isFav ? "from" : "to"} favourites" aria-pressed="${isFav}">${ICON.star}</button>
         </div>

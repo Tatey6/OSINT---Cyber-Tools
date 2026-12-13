@@ -63,6 +63,7 @@ Each card shows the result of the latest weekly link check, such as **✓ Link O
 
 ### Favourites, notes and recently used
 - **Favourites:** star any tool and it sorts to the top, and its lookup buttons come first (marked ★). The **Favourites** filter shows only starred tools.
+- **Report a problem:** the flag icon on a tool's card opens a GitHub issue form with the tool filled in, for a broken link, a tool that now needs an account, a lookup that doesn't work or a rating that looks wrong.
 - **Notes:** add your own notes to any tool, such as what it's best for or its limits. Notes show on the card, are searchable, and have their own **Has notes** filter.
 - **Recently used:** your last 8 tools appear above the grid, including ones opened from the indicator lookup.
 - **Backup:** open **Your data** in the top bar. **Export** downloads a small `.json` file, and **Import** merges it back in on another browser or device. Backups from older versions still import.

@@ -1,0 +1,49 @@
+name: Report a problem with a tool
+description: A listed tool is broken, has moved, now needs an account or payment, or its description or rating looks wrong.
+title: "Problem: "
+labels: ["problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep SpotLight accurate. **Issues are public: don't include client data, internal names, credentials or anything private.** Use harmless test values such as `8.8.8.8` or `google.com`.
+
+        **A security problem?** If a listed tool looks malicious or has changed hands, or SpotLight itself has a security hole, please [report it privately](https://github.com/Tatey6/OSINT---Cyber-Tools/security/advisories/new) instead.
+
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: Filled in for you when you use the flag icon on a tool's card.
+      placeholder: VirusTotal (virustotal)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong?
+      options:
+        - The tool's page is broken or has moved
+        - It now needs an account, a trial or payment
+        - A lookup button doesn't show results
+        - The OPSEC rating or note is wrong
+        - The description is out of date
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What did you see? For a lookup button, say which kind of indicator (IP, domain, URL, hash, email, CVE) and what the page showed instead of results.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked in a private window, signed out (some tools treat signed-in users differently)
