@@ -42,7 +42,7 @@ Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CV
 - **Every button shows its tool's OPSEC rating** as a coloured dot (the same colours as the cards); hover for the rating and the tool's note.
 
 ### Bulk lookup
-Paste a list of indicators, one per line or separated by commas or spaces, or a few lines of text straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Log fields like `src=10.0.0.5` are read as their value. Duplicates are dropped, plain words are skipped quietly, anything that looks like an indicator but isn't recognised (such as `1.2.3`) is listed as skipped, and up to 50 are handled at once. If the text holds just one indicator, its buttons show straight away. Nothing is opened or sent until you click a button.
+Paste a list of indicators, one per line or separated by commas or spaces, or a few lines of text straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Log fields like `src=10.0.0.5` are read as their value. **Copy as table** gives a Markdown table (type, defanged indicator, note) to paste into a ticket. Duplicates are dropped, plain words are skipped quietly, anything that looks like an indicator but isn't recognised (such as `1.2.3`) is listed as skipped, and up to 50 are handled at once. If the text holds just one indicator, its buttons show straight away. Nothing is opened or sent until you click a button.
 
 ### OPSEC ratings
 Every tool card shows how the tool handles what you give it, with a short note on anything specific to watch for, such as which setting keeps a scan private.
@@ -62,7 +62,7 @@ The **Passive only** filter shows just the passive and reference tools, which is
 Each card shows the result of the latest weekly link check, such as **✓ Link OK · 30 Nov**, **Can't auto-check** (the site blocks automated checks) or a warning if the link has broken or moved. Hover over it for details.
 
 ### Favourites, notes and recently used
-- **Favourites:** star any tool and it sorts to the top. The **Favourites** filter shows only starred tools.
+- **Favourites:** star any tool and it sorts to the top, and its lookup buttons come first (marked ★). The **Favourites** filter shows only starred tools.
 - **Notes:** add your own notes to any tool, such as what it's best for or its limits. Notes show on the card, are searchable, and have their own **Has notes** filter.
 - **Recently used:** your last 8 tools appear above the grid, including ones opened from the indicator lookup.
 - **Backup:** open **Your data** in the top bar. **Export** downloads a small `.json` file, and **Import** merges it back in on another browser or device. Backups from older versions still import.

@@ -13,7 +13,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as L from "../../lookup.js";
-import { detect, refang, defang, privateIPv4, fillTemplate, lookupsFor, splitIndicators, TYPE_LABEL, LOOKUP_KEY } from "../../lookup.js";
+import { detect, refang, defang, privateIPv4, fillTemplate, lookupsFor, splitIndicators, TYPE_LABEL, LOOKUP_KEY, favouritesFirst, markdownTable, hitLabel, hitNote } from "../../lookup.js";
 
 // What the lookup box does with what you paste: re-fang first, then detect.
 const read = raw => detect(refang(raw));
@@ -478,5 +478,50 @@ describe("paste anything", () => {
   test("a link's own = and ; are left alone", () => {
     assert.equal(splitIndicators("evil.com/login?a=1").hits[0]?.value, "http://evil.com/login?a=1");
     assert.equal(splitIndicators("https://evil.com/?q=a;b").hits[0]?.value, "https://evil.com/?q=a;b");
+  });
+});
+
+// ── Item 6 (13 Dec): favourites first in the lookup box, and "Copy as table" ──
+describe("favourites first", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  const links = lookupsFor(data.tools, data.lookupOrder, "ip", "8.8.8.8");
+  test("starred tools come first, the rest keep lookupOrder", () => {
+    const ids = links.map(l => l.id), favs = new Set([ids[5], ids[2]]);
+    const out = favouritesFirst(links, favs).map(l => l.id);
+    assert.deepEqual(out.slice(0, 2), [ids[2], ids[5]]);                 // favourites, in their usual order
+    assert.deepEqual(out.slice(2), ids.filter(id => !favs.has(id)));
+    assert.equal(out.length, ids.length);
+  });
+  test("no favourites, or favourites that have no lookup here: order unchanged", () => {
+    assert.deepEqual(favouritesFirst(links, new Set()), links);
+    assert.deepEqual(favouritesFirst(links, new Set(["not-a-tool"])), links);
+  });
+});
+
+describe("copy as table", () => {
+  const hits = splitIndicators(`hxxps://evil[.]com/x, 10.1.2.3, dc01.corp.local, 1.2.3.4:8080, ${EICAR.sha256}, https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil.example.com%2Fa%7Cb&data=05`).hits;
+  const lines = markdownTable(hits).split("\n");
+  test("a Markdown table: header, one row per indicator", () => {
+    assert.equal(lines[0], "| Type | Indicator (defanged) | Note |");
+    assert.equal(lines[1], "|---|---|---|");
+    assert.equal(lines.length, 2 + hits.length);
+  });
+  test("values are defanged and never shortened", () => {
+    assert.equal(lines[2], "| URL | hxxps://evil[.]com/x |  |");
+    assert.ok(lines.some(l => l.includes(`| SHA-256 hash | ${EICAR.sha256} |`)));
+  });
+  test("notes: private address, not public, port, unwrapped", () => {
+    assert.equal(lines[3], "| IPv4 address | 10[.]1[.]2[.]3 | private address |");
+    assert.equal(lines[4], "| Domain (not public) | dc01[.]corp[.]local | not public, no lookups |");
+    assert.equal(lines[5], "| IPv4 address | 1[.]2[.]3[.]4 | port 8080 left out |");
+    assert.match(lines[7], /unwrapped from Microsoft Safe Links \|$/);
+  });
+  test("a | in a value can't break the table", () => {
+    assert.match(lines[7], /hxxps:\/\/evil\[\.\]example\[\.\]com\/a\\\|b/);
+    assert.equal(lines[7].replace(/\\\|/g, "").split("|").length, 5);   // 4 real column separators
+  });
+  test("labels and notes match the site's", () => {
+    assert.equal(hitLabel({ type: "internal", kind: "email" }), "Email address (not public)");
+    assert.equal(hitNote({ type: "domain", value: "evil.com" }), "");
   });
 });

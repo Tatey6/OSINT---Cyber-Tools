@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261215";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261216";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -267,4 +267,33 @@ export function splitIndicators(raw, max = 50) {
     hits.push(hit);
   }
   return { tokens: tokens.length, hits, unknown, more, words };
+}
+
+// ── Favourites first (item 6) ──
+// The user's starred tools move to the front of a group of lookup buttons; the rest keep
+// lookupOrder. favIds is a Set of tool ids (kept in the user's own browser).
+export function favouritesFirst(links, favIds) {
+  return [...links.filter(l => favIds.has(l.id)), ...links.filter(l => !favIds.has(l.id))];
+}
+
+// ── "Copy as table" (item 6) ──
+// What to call an indicator ("Domain (not public)" for an internal one) and what to note about it.
+export function hitLabel(hit) {
+  return hit.type === "internal" ? `${TYPE_LABEL[hit.kind] || "Name"} (not public)` : TYPE_LABEL[hit.type];
+}
+export function hitNote(hit) {
+  const notes = [];
+  if (hit.type === "internal") notes.push("not public, no lookups");
+  if (hit.type === "wrapped") notes.push(hit.decoded ? "protected link" : "protected link, real link not readable");
+  if ((hit.type === "ipv4" && privateIPv4(hit.value)) || (hit.type === "ipv6" && privateIPv6(hit.value))) notes.push("private address");
+  if (hit.via) notes.push(`unwrapped from ${hit.via.join(" → ")}`);
+  if (hit.port) notes.push(`port ${hit.port} left out`);
+  return notes.join("; ");
+}
+// A Markdown table of indicators for a ticket: type, defanged value, note. Values are never
+// shortened. A backslash or | in a value is escaped so it can't break the table.
+export function markdownTable(hits) {
+  const cell = s => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+  return ["| Type | Indicator (defanged) | Note |", "|---|---|---|",
+    ...hits.map(h => `| ${cell(hitLabel(h))} | ${cell(defangHit(h))} | ${cell(hitNote(h))} |`)].join("\n");
 }
