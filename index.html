@@ -17,10 +17,10 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#000435">
 <link rel="preload" href="fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261217">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261218">
 <link rel="preload" href="tools.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261217">
-<script src="theme.js?v=20261217"></script>
+<link rel="stylesheet" href="styles.css?v=20261218">
+<script src="theme.js?v=20261218"></script>
 </head>
 <body>
 
@@ -94,6 +94,19 @@
       <!-- Category buttons after "All tools" are built from the categories list in tools.json -->
       <div class="filter-list" id="cat-list">
         <button class="filter-btn active" data-cat="all"><span class="label">All tools</span><span class="count"></span></button>
+      </div>
+    </nav>
+
+    <nav class="side-group" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">By lookup type</h2>
+      <!-- Tools with a lookup button for that kind of indicator (the "lookups" in tools.json) -->
+      <div class="filter-list">
+        <button class="filter-btn" data-cat="lookup-ip" title="Tools with a lookup button for an IP address"><span class="label">IP lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-domain" title="Tools with a lookup button for a domain"><span class="label">Domain lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-url" title="Tools with a lookup button for a URL"><span class="label">URL lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-hash" title="Tools with a lookup button for a file hash"><span class="label">Hash lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-email" title="Tools with a lookup button for an email address"><span class="label">Email lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-cve" title="Tools with a lookup button for a CVE"><span class="label">CVE lookups</span><span class="count"></span></button>
       </div>
     </nav>
 
@@ -181,6 +194,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=20261217"></script>
+<script type="module" src="app.js?v=20261218"></script>
 </body>
 </html>
