@@ -38,6 +38,8 @@ These robots open an issue or pull request when something needs you. Otherwise t
 
 **Problem report ("Problem: <tool>").** Someone used the flag icon on a tool's card. Check the report in a private window, signed out, then fix the tool's entry in `tools.json` (new address, removed lookup, corrected rating or description) or remove the tool if it now needs an account or payment. Close the issue with a short note. Reports of a tool that looks malicious or has changed hands should come privately (Security tab), not as a public issue.
 
+**Quarterly review issue (1 Feb, May, Aug, Nov).** Lists the tools due for an OPSEC review: no `reviewed` date, or one 90 or more days old. Each has a checkbox, its OPSEC note and sample lookup links; ⚠ marks a rating that a simple word check thinks may be wrong. Check each tool in a private window, signed out, and tick it. Then set `reviewed` to that day for the ticked tools (one pull request), fix or remove anything that failed, and close the issue. If an issue is still open when the next quarter starts, the robot comments instead of overwriting your ticks. **Actions → Quarterly review → Run workflow** (tick **Dry run**) shows the current list any time.
+
 **Link check issue (Mondays).** A tool's home page is broken or has moved. Open the link to confirm. If the tool has moved, update its `url` in `tools.json`. If it's gone for good, remove the tool. The issue closes itself on the next run once everything passes. "Couldn't verify" entries are sites that block robots and can usually be ignored.
 
 **Lookup check issue (1st of the month).** A lookup button's search address has broken or changed. Each row has a sample link: click it and see whether the results page still shows the indicator. If the service changed its search address, find the new format (search for something on the site and copy the address bar), then update that lookup in `tools.json`, replacing the sample indicator with `{value}` or `{enc}`. If the service no longer offers that search, delete the lookup. The robot opens each sample page in a headless browser and reads it, so it also flags pages that say "No valid query" or ask you to sign in instead of showing the indicator. The issue's **Worth a look** list (pages that never showed the sample, home pages with a login form) doesn't open the issue by itself: check those signed out at the next review. To re-check by hand, **Actions → Lookup check → Run workflow**; tick **Dry run** to only see the report.
@@ -87,6 +89,7 @@ Copy an existing entry, paste it after another one (mind the commas), and change
 | `lookups` | *Optional.* Adds the tool to the indicator lookup | See below. |
 | `lookupLabel` | *Optional.* A shorter name for the lookup button | e.g. `"Cisco Talos"` instead of the full name. |
 | `added` | *Optional.* Date added, as `"2026-10-21"` | Filled in automatically by the suggestion pipeline. |
+| `reviewed` | *Optional.* Date someone last checked the tool signed out, as `"2026-11-24"` | Still free without signing up, still does what the description says, rating and note still right, lookups still work. Set to the approval date by the suggestion pipeline. The **Quarterly review** robot lists tools with no date or one 90+ days old. Never in the future. |
 
 ### OPSEC ratings
 

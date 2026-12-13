@@ -167,6 +167,7 @@ export function buildEntry(form, data, today = new Date().toISOString().slice(0,
   };
   if (Object.keys(lookups).length) entry.lookups = lookups;
   entry.added = today;
+  entry.reviewed = today;   // approving a suggestion includes checking it signed out (CONTRIBUTING)
 
   // Make the id unique without changing the name.
   if (data.tools.some(t => t.id === entry.id)) {
