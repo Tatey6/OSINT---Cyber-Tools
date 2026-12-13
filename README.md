@@ -63,6 +63,8 @@ Each card shows the result of the latest weekly link check, such as **✓ Link O
 
 ### Favourites, notes and recently used
 - **Favourites:** star any tool and it sorts to the top, and its lookup buttons come first (marked ★). The **Favourites** filter shows only starred tools.
+- **Links to a view:** picking a category or view puts it in the address (e.g. `…/#cat=malware`, `…/#cat=passive`), so you can bookmark it or send it to a new analyst. Only the filter goes in the address, never an indicator or a search.
+- **By lookup type:** show only the tools that have a lookup button for an IP, domain, URL, hash, email or CVE.
 - **Report a problem:** the flag icon on a tool's card opens a GitHub issue form with the tool filled in, for a broken link, a tool that now needs an account, a lookup that doesn't work or a rating that looks wrong.
 - **Notes:** add your own notes to any tool, such as what it's best for or its limits. Notes show on the card, are searchable, and have their own **Has notes** filter.
 - **Recently used:** your last 8 tools appear above the grid, including ones opened from the indicator lookup.

@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, reportProblemUrl, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261217";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, reportProblemUrl, catFromHash, hashForCat, hasLookup, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261218";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -78,6 +78,7 @@ function inView(t, cat) {
   if (cat === "favourites") return favs.has(t.id);
   if (cat === "notes") return !!notes[t.id];
   if (cat === "passive") return t.opsec === "passive" || t.opsec === "reference";
+  if (cat.startsWith("lookup-")) return hasLookup(t, cat.slice(7));
   return t.cats.includes(cat);
 }
 function countFor(cat) { return TOOLS.filter(t => inView(t, cat)).length; }
@@ -257,9 +258,31 @@ function selectFilter(btn) {
   btn.classList.add("active");
   btn.setAttribute("aria-current", "true");
   activeCat = btn.dataset.cat;
+  showCatInAddress(activeCat);
+  revealChip(btn);
   render();
   if (pivotInput.value.trim()) renderPivot();   // "Passive only" also filters the lookup buttons
 }
+// On a phone the filters are rows of chips that scroll sideways: bring the chosen one into sight
+// (only the row scrolls, never the page).
+function revealChip(btn) {
+  const list = btn.closest(".filter-list");
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+  const lr = list.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  if (br.left < lr.left || br.right > lr.right) list.scrollLeft += br.left - lr.left - 12;
+}
+// The chosen view goes in the address (…/#cat=malware) so it can be linked or bookmarked. Nothing else does.
+function showCatInAddress(cat) {
+  const h = hashForCat(cat);
+  if (location.hash === h) return;
+  try { history.replaceState(null, "", h || location.pathname + location.search); } catch(e) {}
+}
+function applyHashView() {
+  if (!ready) return;
+  const cat = catFromHash(location.hash);
+  if (cat && cat !== activeCat) setFilter(cat);
+}
+window.addEventListener("hashchange", applyHashView);
 document.querySelector(".sidebar").addEventListener("click", e => {
   const btn = e.target.closest(".filter-btn");
   if (btn) selectFilter(btn);
@@ -707,6 +730,7 @@ async function start() {
   ready = true;
   updateCounts();
   render();
+  applyHashView();   // a link such as …/#cat=malware opens on that view
   if (pivotInput.value) renderPivot();
 }
 

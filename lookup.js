@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261217";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261218";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
@@ -307,3 +307,15 @@ export function reportProblemUrl(tool) {
   const q = { template: REPORT_TEMPLATE, title: `Problem: ${tool.name}`, tool: `${tool.name} (${tool.id})` };
   return `${REPO_URL}/issues/new?` + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 }
+
+// ── Views in the address (item 13) ──
+// Only the sidebar filter goes in the address, e.g. …/#cat=malware or #cat=lookup-hash, so a view can be
+// linked or bookmarked. Never an indicator or a search: those stay on the page. The part after # is never
+// sent to GitHub's servers.
+export function catFromHash(hash) {
+  const m = /^#cat=([a-z0-9-]{1,40})$/i.exec(String(hash || ""));
+  return m ? m[1].toLowerCase() : null;
+}
+export function hashForCat(cat) { return cat && cat !== "all" ? `#cat=${cat}` : ""; }
+// "By lookup type" filter: tools with a lookup button for that kind of indicator (ip, domain, url, hash, email, cve).
+export function hasLookup(tool, type) { return !!(tool && tool.lookups && typeof tool.lookups === "object" && tool.lookups[type]); }
