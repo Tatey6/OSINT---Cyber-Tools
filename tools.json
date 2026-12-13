@@ -37,7 +37,8 @@
         "domain": "https://www.virustotal.com/gui/domain/{value}",
         "url": "https://www.virustotal.com/gui/search/{enc2}",
         "hash": "https://www.virustotal.com/gui/file/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "urlscan",
@@ -52,7 +53,8 @@
       "lookups": {
         "ip": "https://urlscan.io/search/#ip:{enc}",
         "domain": "https://urlscan.io/search/#domain:{enc}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "metadefender",
@@ -65,7 +67,8 @@
       "opsecNote": "Uploaded files may be retained and shared. Search by hash rather than uploading client files.",
       "lookups": {
         "hash": "https://metadefender.com/results/hash/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "urlhaus",
@@ -78,7 +81,8 @@
       "opsecNote": "Searching is passive. Submitting a URL to URLhaus makes it public.",
       "lookups": {
         "url": "https://urlhaus.abuse.ch/browse.php?search={enc}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "urlvoid",
@@ -88,7 +92,8 @@
       "cats": ["scan", "domain"],
       "tags": ["scan", "domain"],
       "opsec": "public",
-      "opsecNote": "The site you check is shared with security companies, and recent checks can be listed on the site."
+      "opsecNote": "The site you check is shared with security companies, and recent checks can be listed on the site.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "google-safe-browsing",
@@ -102,7 +107,8 @@
       "lookups": {
         "domain": "https://transparencyreport.google.com/safe-browsing/search?url={enc}",
         "url": "https://transparencyreport.google.com/safe-browsing/search?url={enc}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "sucuri-sitecheck",
@@ -112,7 +118,8 @@
       "cats": ["scan", "malware"],
       "tags": ["scan", "malware"],
       "opsec": "active",
-      "opsecNote": "Sucuri's scanner fetches the site, so the target sees the request."
+      "opsecNote": "Sucuri's scanner fetches the site, so the target sees the request.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "securityheaders",
@@ -122,7 +129,8 @@
       "cats": ["scan", "domain"],
       "tags": ["scan", "domain"],
       "opsec": "public",
-      "opsecNote": "Connects to the site, and results appear in the public recent-scans list unless you tick 'Hide results'."
+      "opsecNote": "Connects to the site, and results appear in the public recent-scans list unless you tick 'Hide results'.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "ssl-labs",
@@ -132,7 +140,8 @@
       "cats": ["scan", "domain"],
       "tags": ["scan", "domain"],
       "opsec": "public",
-      "opsecNote": "Connects to the server, and results appear on the public boards unless you tick 'Do not show the results'."
+      "opsecNote": "Connects to the server, and results appear on the public boards unless you tick 'Do not show the results'.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "netcraft-site-report",
@@ -142,7 +151,8 @@
       "cats": ["scan", "domain"],
       "tags": ["scan", "domain"],
       "opsec": "active",
-      "opsecNote": "May fetch the site to build the report."
+      "opsecNote": "May fetch the site to build the report.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "web-check",
@@ -152,7 +162,8 @@
       "cats": ["scan", "domain", "osint"],
       "tags": ["scan", "domain", "osint"],
       "opsec": "active",
-      "opsecNote": "Makes live requests to the site: DNS, headers, open ports and more."
+      "opsecNote": "Makes live requests to the site: DNS, headers, open ports and more.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "islegitsite",
@@ -162,7 +173,8 @@
       "cats": ["scan", "domain"],
       "tags": ["scan", "domain"],
       "opsec": "public",
-      "opsecNote": "The site you check is shared with security companies and can appear in the public Recent Checks list. The check may also reach the live site."
+      "opsecNote": "The site you check is shared with security companies and can appear in the public Recent Checks list. The check may also reach the live site.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "urlquery",
@@ -172,7 +184,8 @@
       "cats": ["scan", "malware"],
       "tags": ["scan", "malware"],
       "opsec": "public",
-      "opsecNote": "Submissions are public by default, and the scanner visits the URL."
+      "opsecNote": "Submissions are public by default, and the scanner visits the URL.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "browserling",
@@ -182,7 +195,8 @@
       "cats": ["scan"],
       "tags": ["scan"],
       "opsec": "active",
-      "opsecNote": "Opens the site from Browserling's servers, so the target sees their IP rather than yours."
+      "opsecNote": "Opens the site from Browserling's servers, so the target sees their IP rather than yours.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "scanify-link-expander",
@@ -193,7 +207,8 @@
       "tags": ["scan"],
       "opsec": "public",
       "opsecNote": "Scanify visits the link from its own servers, so the target sees their request, not yours. Links you submit are shared with Scanify's scanning partners.",
-      "added": "2026-11-24"
+      "added": "2026-11-24",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "site-shot",
@@ -204,7 +219,8 @@
       "tags": ["scan"],
       "opsec": "active",
       "opsecNote": "Site-Shot's browser loads the URL from its own servers, so the target sees their request, not yours. Free captures are kept for 12 hours and get no share link.",
-      "added": "2026-11-24"
+      "added": "2026-11-24",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "unfurl",
@@ -228,7 +244,8 @@
       "opsecNote": "Checking an IP is passive. Reports you file are public.",
       "lookups": {
         "ip": "https://www.abuseipdb.com/check/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "cisco-talos",
@@ -244,7 +261,8 @@
         "ip": "https://talosintelligence.com/reputation_center/lookup?search={enc}",
         "domain": "https://talosintelligence.com/reputation_center/lookup?search={enc}",
         "hash": { "url": "https://talosintelligence.com/talos_file_reputation?s={value}", "only": ["sha256"] }
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "otx-alienvault",
@@ -259,7 +277,8 @@
         "ip": "https://otx.alienvault.com/indicator/ip/{value}",
         "domain": "https://otx.alienvault.com/indicator/domain/{value}",
         "hash": "https://otx.alienvault.com/indicator/file/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "greynoise",
@@ -272,7 +291,8 @@
       "opsecNote": "",
       "lookups": {
         "ip": "https://viz.greynoise.io/ips/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "pulsedive",
@@ -286,7 +306,8 @@
       "lookups": {
         "ip": "https://pulsedive.com/indicator/{value}",
         "domain": "https://pulsedive.com/indicator/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "threat-intelligence-platform",
@@ -296,7 +317,8 @@
       "cats": ["intel", "domain"],
       "tags": ["intel", "domain"],
       "opsec": "active",
-      "opsecNote": "Visits the site live (including a screenshot) and checks its DNS, SSL and mail servers, so the target sees the requests. Each report gets a shareable permalink."
+      "opsecNote": "Visits the site live (including a screenshot) and checks its DNS, SSL and mail servers, so the target sees the requests. Each report gets a shareable permalink.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "mitre-attack",
@@ -306,7 +328,8 @@
       "cats": ["intel"],
       "tags": ["intel"],
       "opsec": "reference",
-      "opsecNote": ""
+      "opsecNote": "",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "cloudflare-radar",
@@ -320,7 +343,8 @@
       "lookups": {
         "ip": "https://radar.cloudflare.com/ip/{value}",
         "domain": "https://radar.cloudflare.com/domains/domain/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "cybergordon",
@@ -330,7 +354,8 @@
       "cats": ["intel"],
       "tags": ["intel"],
       "opsec": "public",
-      "opsecNote": "Results stay private (shareable for 7 days), but your indicator is sent to 30+ outside services such as VirusTotal and IBM X-Force, so assume each of them sees it."
+      "opsecNote": "Results stay private (shareable for 7 days), but your indicator is sent to 30+ outside services such as VirusTotal and IBM X-Force, so assume each of them sees it.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "ipvoid",
@@ -340,7 +365,8 @@
       "cats": ["intel", "network"],
       "tags": ["intel", "network"],
       "opsec": "passive",
-      "opsecNote": ""
+      "opsecNote": "",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "threatfox",
@@ -355,7 +381,8 @@
         "ip": "https://threatfox.abuse.ch/browse.php?search=ioc%3A{enc}",
         "domain": "https://threatfox.abuse.ch/browse.php?search=ioc%3A{enc}"
       },
-      "added": "2026-10-21"
+      "added": "2026-10-21",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "ichi-internet-cyber-health-index",
@@ -366,7 +393,8 @@
       "tags": ["intel"],
       "opsec": "reference",
       "opsecNote": "",
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "sans-internet-storm-center",
@@ -493,7 +521,8 @@
       "tags": ["breach"],
       "opsec": "passive",
       "opsecNote": "Your search goes to WhiteIntel, a commercial vendor. Each check creates a report page with its own link, and the free check leads into paid reports.",
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "osint-framework",
@@ -503,7 +532,8 @@
       "cats": ["osint"],
       "tags": ["osint"],
       "opsec": "reference",
-      "opsecNote": ""
+      "opsecNote": "",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "grayhatwarfare",
@@ -513,7 +543,8 @@
       "cats": ["osint"],
       "tags": ["osint"],
       "opsec": "passive",
-      "opsecNote": "Viewing exposed files can be legally sensitive. Don't download data you aren't authorised to access."
+      "opsecNote": "Viewing exposed files can be legally sensitive. Don't download data you aren't authorised to access.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "wayback-machine",
@@ -527,7 +558,8 @@
       "lookups": {
         "domain": "https://web.archive.org/web/*/{value}*",
         "url": "https://web.archive.org/web/*/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "intelligence-x",
@@ -544,7 +576,8 @@
         "url": "https://intelx.io/?s={enc}",
         "hash": "https://intelx.io/?s={value}",
         "email": "https://intelx.io/?s={enc}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "breach-house",
@@ -555,7 +588,8 @@
       "tags": ["breach"],
       "opsec": "passive",
       "opsecNote": "Searches run on haveibeenransom.com, which powers this site. Email search is free; domain search needs an account. The site says searches aren't stored.",
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "onion-lookup",
@@ -566,7 +600,8 @@
       "tags": ["osint"],
       "opsec": "passive",
       "opsecNote": "",
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "tormap",
@@ -577,7 +612,8 @@
       "tags": ["network"],
       "opsec": "passive",
       "opsecNote": "",
-      "added": "2026-11-13"
+      "added": "2026-11-13",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "any-run",
@@ -587,7 +623,8 @@
       "cats": ["malware"],
       "tags": ["malware", "sandbox"],
       "opsec": "public",
-      "opsecNote": "Free-plan analyses are public: anyone can see the sample and results. Detonated samples also contact attacker infrastructure."
+      "opsecNote": "Free-plan analyses are public: anyone can see the sample and results. Detonated samples also contact attacker infrastructure.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "hybrid-analysis",
@@ -600,7 +637,8 @@
       "opsecNote": "Submissions are public by default and shared with partners. Search by hash first.",
       "lookups": {
         "hash": { "url": "https://www.hybrid-analysis.com/sample/{value}", "only": ["sha256"] }
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "malwarebazaar",
@@ -613,7 +651,8 @@
       "opsecNote": "Searching is passive. Uploaded samples are public and downloadable by anyone.",
       "lookups": {
         "hash": "https://bazaar.abuse.ch/browse.php?search={hashtype}%3A{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "joe-sandbox",
@@ -626,7 +665,8 @@
       "opsecNote": "Free analyses are published for everyone, including the sample and screenshots. Never upload client documents.",
       "lookups": {
         "hash": "https://www.joesandbox.com/analysis/search?q={value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "malpedia",
@@ -714,7 +754,8 @@
       "opsecNote": "Searching is passive. On-demand scans (Shodan Scan) actively probe the target.",
       "lookups": {
         "ip": "https://www.shodan.io/host/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "censys",
@@ -727,7 +768,8 @@
       "opsecNote": "",
       "lookups": {
         "ip": "https://platform.censys.io/hosts/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "fullhunt",
@@ -740,7 +782,8 @@
       "opsecNote": "",
       "lookups": {
         "domain": "https://fullhunt.io/search/?query={enc}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "leakix",
@@ -753,7 +796,8 @@
       "opsecNote": "",
       "lookups": {
         "ip": "https://leakix.net/host/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "ipinfo",
@@ -766,7 +810,8 @@
       "opsecNote": "",
       "lookups": {
         "ip": "https://ipinfo.io/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "bgp-he-net",
@@ -779,7 +824,8 @@
       "opsecNote": "",
       "lookups": {
         "ip": "https://bgp.he.net/ip/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "vpndetection",
@@ -793,7 +839,8 @@
       "lookups": {
         "ip": "https://api.vpndetection.io/{value}"
       },
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "ipgeolocation-io",
@@ -807,7 +854,8 @@
       "lookups": {
         "ip": "https://ipgeolocation.io/browse/ip/{value}"
       },
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "exonerator",
@@ -831,7 +879,8 @@
       "opsecNote": "",
       "lookups": {
         "cve": "https://nvd.nist.gov/vuln/detail/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "exploit-db",
@@ -844,7 +893,8 @@
       "opsecNote": "Downloaded exploit code can trip your own AV/EDR. Use a lab machine.",
       "lookups": {
         "cve": "https://www.exploit-db.com/search?cve={cvenum}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "cve-details",
@@ -857,7 +907,8 @@
       "opsecNote": "",
       "lookups": {
         "cve": "https://www.cvedetails.com/cve/{value}/"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "circl-cve-search",
@@ -870,7 +921,8 @@
       "opsecNote": "",
       "lookups": {
         "cve": "https://cve.circl.lu/vuln/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "vulners",
@@ -883,7 +935,8 @@
       "opsecNote": "",
       "lookups": {
         "cve": "https://vulners.com/cve/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "shodan-cvedb",
@@ -896,7 +949,8 @@
       "opsecNote": "",
       "lookups": {
         "cve": "https://cvedb.shodan.io/cve/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "zero-day-clock",
@@ -923,7 +977,8 @@
       "opsecNote": "",
       "lookups": {
         "email": { "url": "https://haveibeenpwned.com/", "label": "Have I Been Pwned (paste it in)" }
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "pwned-passwords",
@@ -933,7 +988,8 @@
       "cats": ["breach"],
       "tags": ["breach"],
       "opsec": "passive",
-      "opsecNote": "Only a partial hash leaves your browser, but never type a live production password into any website."
+      "opsecNote": "Only a partial hash leaves your browser, but never type a live production password into any website.",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "socradar-darkweb-report",
@@ -947,7 +1003,8 @@
       "lookups": {
         "domain": "https://socradar.io/free-tools/dark-web-report?domain={enc}"
       },
-      "added": "2026-11-24"
+      "added": "2026-11-24",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "hudson-rock-free-tools",
@@ -971,7 +1028,8 @@
       "opsecNote": "Queries the domain's DNS and mail servers live.",
       "lookups": {
         "domain": "https://mxtoolbox.com/SuperTool.aspx?action=mx%3A{enc}&run=toolpage"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "dnsdumpster",
@@ -981,7 +1039,8 @@
       "cats": ["domain", "osint"],
       "tags": ["domain", "osint"],
       "opsec": "passive",
-      "opsecNote": ""
+      "opsecNote": "",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "whois-lookup",
@@ -995,7 +1054,8 @@
       "lookupLabel": "WHOIS (who.is)",
       "lookups": {
         "domain": "https://who.is/whois/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "domaintools-whois",
@@ -1008,7 +1068,8 @@
       "opsecNote": "",
       "lookups": {
         "domain": "https://whois.domaintools.com/{value}"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "viewdns",
@@ -1022,7 +1083,8 @@
       "lookupLabel": "ViewDNS reverse IP",
       "lookups": {
         "domain": "https://viewdns.info/reverseip/?host={enc}&t=1"
-      }
+      },
+      "reviewed": "2026-11-24"
     },
     {
       "id": "warnwell",
@@ -1033,7 +1095,8 @@
       "tags": ["domain", "email"],
       "opsec": "active",
       "opsecNote": "Fetches each domain's DNS records and SSL certificate live, so the target may see the requests.",
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "trythehandle",
@@ -1080,7 +1143,8 @@
       "tags": ["email", "domain"],
       "opsec": "public",
       "opsecNote": "The domain you check gets a public report page and can appear in the recent-scans list on the home page. The check also queries the domain's DNS records live.",
-      "added": "2026-11-24"
+      "added": "2026-11-24",
+      "reviewed": "2026-11-24"
     },
     {
       "id": "microsoft-message-header-analyzer",

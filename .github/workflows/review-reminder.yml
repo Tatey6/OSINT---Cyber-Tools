@@ -1,0 +1,68 @@
+name: Quarterly review
+
+# On the 1st of February, May, August and November, lists the tools whose OPSEC
+# review is due (never reviewed, or last reviewed 90 or more days ago) and opens
+# one "Quarterly review" issue with a checkbox per tool, sample lookup links, and
+# a warning on tools whose rating may be wrong. Review dates live in tools.json
+# ("reviewed"); after a review, Claude sets them for the ticked tools in one PR.
+# Nothing is changed in the repo by this robot.
+#
+# If last quarter's issue is still open, it isn't overwritten (that would lose
+# your ticks): the robot adds a comment pointing to this run's list instead.
+#
+# Run it by hand: Actions -> Quarterly review -> Run workflow. Tick "Dry run" to
+# only see the list (in the run summary) without opening an issue.
+on:
+  schedule:
+    - cron: "37 2 1 2,5,8,11 *"   # 1st of Feb, May, Aug, Nov, 02:37 UTC (10:37am Perth)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show the list in the run summary, don't open or comment on an issue"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: review-reminder
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: List the tools due for review
+        run: node .github/scripts/review-reminder.mjs
+
+      - name: Open the review issue (or point last quarter's open one to this list)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          source review-summary.env
+          if [ "$DUE" -eq 0 ]; then echo "Nothing due for review."; exit 0; fi
+          gh label create review --color 0e8a16 --description "Quarterly OPSEC review of the tools" --force
+          existing=$(gh issue list --label review --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "A new quarter has started and this review is still open, so it wasn't overwritten (your ticks are kept). $DUE tools are due now; the current list is in the run summary: $RUN_URL"
+          else
+            gh issue create --title "$TITLE" --label review --body-file review-report.md
+          fi
+
+      - name: Add the list to the run summary
+        if: always()
+        run: '[ -f review-report.md ] && cat review-report.md >> "$GITHUB_STEP_SUMMARY" || true'

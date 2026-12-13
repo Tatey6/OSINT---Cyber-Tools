@@ -13,7 +13,7 @@ export const LOOKUP_TYPES = ["ip", "domain", "url", "hash", "email", "cve"];
 export const HASH_TYPES = ["md5", "sha1", "sha256"];
 const PLACEHOLDERS = ["value", "enc", "enc2", "hashtype", "cveyear", "cvenum"];
 const TOP_FIELDS = ["$comment", "categories", "extraTags", "lookupOrder", "tools"];
-const TOOL_FIELDS = ["id", "name", "url", "desc", "cats", "tags", "opsec", "opsecNote", "lookups", "lookupLabel", "added"];
+const TOOL_FIELDS = ["id", "name", "url", "desc", "cats", "tags", "opsec", "opsecNote", "lookups", "lookupLabel", "added", "reviewed"];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function slugify(s) {
@@ -27,7 +27,8 @@ export function normaliseUrl(u) {
   } catch { return String(u).toLowerCase(); }
 }
 
-export function validate(data) {
+export function validate(data, { today = new Date().toISOString().slice(0, 10) } = {}) {
+  const tomorrow = new Date(Date.parse(today) + 86400000).toISOString().slice(0, 10);   // allows for time zones
   const errors = [];
   const warnings = [];
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -134,6 +135,11 @@ export function validate(data) {
     // lookups
     if (t.lookupLabel !== undefined && (typeof t.lookupLabel !== "string" || !t.lookupLabel.trim())) err(where, "lookupLabel must be text.");
     if (t.added !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(t.added)) err(where, `added must be a date like "2026-10-21".`);
+    // reviewed: when someone last checked the tool signed out (still free, still what it says, rating right). Item 10.
+    if (t.reviewed !== undefined) {
+      if (typeof t.reviewed !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.reviewed) || isNaN(Date.parse(t.reviewed))) err(where, `reviewed must be a date like "2026-11-24".`);
+      else if (t.reviewed > tomorrow) err(where, `reviewed is ${t.reviewed}, which is in the future.`);
+    }
     if (t.lookups !== undefined) {
       if (!t.lookups || typeof t.lookups !== "object" || Array.isArray(t.lookups)) err(where, "lookups must be an object like { \"ip\": \"https://...{value}\" }.");
       else for (const [type, spec] of Object.entries(t.lookups)) {
