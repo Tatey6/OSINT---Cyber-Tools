@@ -484,7 +484,8 @@ describe("paste anything", () => {
 // ── Item 6 (13 Dec): favourites first in the lookup box, and "Copy as table" ──
 describe("favourites first", () => {
   const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
-  const links = lookupsFor(data.tools, data.lookupOrder, "ip", "8.8.8.8");
+  const links = lookupsFor(data.tools, data.lookupOrder, "ipv4", "8.8.8.8");
+  test("the sample has buttons to sort", () => assert.ok(links.length > 6));
   test("starred tools come first, the rest keep lookupOrder", () => {
     const ids = links.map(l => l.id), favs = new Set([ids[5], ids[2]]);
     const out = favouritesFirst(links, favs).map(l => l.id);
