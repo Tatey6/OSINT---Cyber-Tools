@@ -33,7 +33,7 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 ### Indicator lookup
 Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CVE ID. The page detects what it is and shows one-click lookups in every relevant tool.
 
-- **Defanged input works.** `hxxps://evil[.]com` and `bob[@]phish[.]co` are re-fanged automatically.
+- **Defanged input works.** `hxxps://evil[.]com`, `hxxps[:]//evil[.]com` and `bob[@]phish[.]co` are re-fanged automatically. Brackets, quotes and a full stop around a value are dropped, and `1.2.3.4:8080` or `evil.com:443` looks up the host (the port is noted).
 - **Safe Links and Proofpoint links are unwrapped.** Paste a Microsoft Safe Links (email or Teams), Google redirect or Proofpoint URL Defense link and the lookups go to the real link inside, decoded in your browser. The wrapped link itself is never looked up: it can identify the person the email was sent to. Mimecast links keep the real link on Mimecast's servers, so they get a note instead (plus the destination domain's lookups when the link shows it).
 - **It pivots a step further.** A URL also gives lookups for its domain, and an email also gives lookups for the sender's domain.
 - **Copy** and **Copy defanged** buttons give you a clean or ticket-safe version of the indicator.
@@ -42,7 +42,7 @@ Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CV
 - **Every button shows its tool's OPSEC rating** as a coloured dot (the same colours as the cards); hover for the rating and the tool's note.
 
 ### Bulk lookup
-Paste a list of indicators, one per line or separated by commas or spaces, straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Duplicates are dropped, anything not recognised is listed as skipped, and up to 50 are handled at once. Nothing is opened or sent until you click a button.
+Paste a list of indicators, one per line or separated by commas or spaces, or a few lines of text straight from a ticket or log. You get a count by type, **Copy all** and **Copy all defanged** buttons, and one row per indicator that opens to its lookup buttons. Log fields like `src=10.0.0.5` are read as their value. Duplicates are dropped, plain words are only counted, anything that looks like an indicator but isn't recognised (such as `1.2.3`) is listed as skipped, and up to 50 are handled at once. If the text holds just one indicator, its buttons show straight away. Nothing is opened or sent until you click a button.
 
 ### OPSEC ratings
 Every tool card shows how the tool handles what you give it, with a short note on anything specific to watch for, such as which setting keeps a scan private.

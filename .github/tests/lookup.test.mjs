@@ -190,9 +190,10 @@ describe("splitIndicators: bulk lookup", () => {
     const r = splitIndicators(`8.8.8.8, 8.8.8.8, ${EICAR.md5}, ${EICAR.md5.toUpperCase()}`);
     assert.equal(r.hits.length, 2);
   });
-  test("anything not recognised is listed as skipped", () => {
-    const r = splitIndicators("8.8.8.8, banana, 8.8.8.8, banana");
-    assert.deepEqual(r.unknown, ["banana"]);
+  test("plain words are counted, not listed; a mistyped indicator is listed as skipped", () => {
+    const r = splitIndicators("8.8.8.8, banana, 8.8.8.8, banana, 1.2.3");
+    assert.deepEqual(r.unknown, ["1.2.3"]);
+    assert.equal(r.words, 2);
     assert.equal(r.hits.length, 1);
   });
   test("stops at 50 and says how many were left out", () => {
@@ -426,26 +427,56 @@ describe("passiveOnly: the lookup buttons Passive only keeps", () => {
   });
 });
 
-// ── Known gaps (reported as TODO, never red). Each names the planned fix. ──
-describe("known gaps", () => {
-  test("hxxps[:]// and hxxps[://] are re-fanged", { todo: "item 4: paste anything" }, () => {
+// ── Paste anything (item 4, 13 Dec): these were TODO "known gaps" until PR #109. ──
+describe("paste anything", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  test("hxxps[:]// and hxxps[://] are re-fanged", () => {
     assert.equal(refang("hxxps[:]//evil[.]com"), "https://evil.com");
     assert.equal(refang("hxxps[://]evil[.]com"), "https://evil.com");
+    assert.equal(refang("hxxp[:]//evil[.]com/a[/]b"), "http://evil.com/a/b");
   });
-  test("HXXPS:// becomes https:// (not httpS://)", { todo: "item 4: paste anything" }, () => {
+  test("HXXPS:// becomes https:// (not httpS://)", () => {
     assert.equal(refang("HXXPS://evil[.]com"), "https://evil.com");
+    assert.equal(refang("hXXp://evil[.]com"), "http://evil.com");
   });
-  test("a trailing full stop doesn't hide an indicator", { todo: "item 4: paste anything" }, () => {
+  test("a trailing full stop doesn't hide an indicator", () => {
     assert.equal(read("evil.example.com.")?.type, "domain");
     assert.equal(read("10.1.2.3.")?.type, "ipv4");
+    assert.equal(read("bob@evil.com.")?.value, "bob@evil.com");
+    assert.equal(read("<https://evil.com/x>.")?.value, "https://evil.com/x");
+    assert.equal(read("(evil.com).")?.value, "evil.com");
   });
-  test("IP:port and domain:port are recognised", { todo: "item 4: paste anything" }, () => {
+  test("a trailing colon is kept, so IPv6 like fe80:: still works", () => {
+    assert.equal(read("fe80::")?.type, "ipv6");
+    assert.equal(read("2001:db8::8080")?.value, "2001:db8::8080");   // not mistaken for host:port
+  });
+  test("IP:port and domain:port are recognised", () => {
     assert.equal(read("1.2.3.4:8080")?.type, "ipv4");
     assert.equal(read("evil.com:443")?.type, "domain");
+    assert.deepEqual([read("1.2.3.4:8080").value, read("1.2.3.4:8080").port], ["1.2.3.4", "8080"]);
+    assert.equal(read("evil.com:99999"), null);                       // not a port
   });
-  test("indicators are pulled out of a sentence", { todo: "item 4: paste anything" }, () => {
+  test("the port never reaches a lookup link", () => {
+    const hit = read("8.8.8.8:53");
+    for (const l of lookupsFor(data.tools, data.lookupOrder, LOOKUP_KEY[hit.type], hit.value)) assert.doesNotMatch(l.href, /8\.8\.8\.8(:|%3A)53/i, l.href);
+  });
+  test("indicators are pulled out of a sentence", () => {
     const text = `The user clicked hxxps://login-micros0ft[.]com/auth, then evil.example.com. was contacted from 10.1.2.3. The attachment invoice.pdf had SHA256 ${EICAR.sha256}.`;
-    const found = splitIndicators(text).hits.map(h => `${h.type} ${h.value}`);
+    const r = splitIndicators(text);
+    const found = r.hits.map(h => `${h.type} ${h.value}`);
     assert.deepEqual(found, ["url https://login-micros0ft.com/auth", "domain evil.example.com", "ipv4 10.1.2.3", "internal invoice.pdf", `sha256 ${EICAR.sha256}`]);
+    assert.deepEqual(r.unknown, []);
+    assert.equal(r.words, 11);
+  });
+  test("labels, log fields and abbreviations are words, not skipped indicators", () => {
+    const r = splitIndicators(`IP: 8.8.8.8, e.g. evil.com, src=10.0.0.5:51234 dst=203.0.113.7:443 proto=tcp url=https://evil.example.com/x?a=1&b=2 hash="${EICAR.md5}"`);
+    assert.deepEqual(r.hits.map(h => `${h.type} ${h.value}${h.port ? ":" + h.port : ""}`),
+      ["ipv4 8.8.8.8", "domain evil.com", "ipv4 10.0.0.5:51234", "ipv4 203.0.113.7:443", "url https://evil.example.com/x?a=1&b=2", `md5 ${EICAR.md5}`]);
+    assert.deepEqual(r.unknown, []);
+    assert.equal(r.words, 3);                                         // IP:, e.g., tcp
+  });
+  test("a link's own = and ; are left alone", () => {
+    assert.equal(splitIndicators("evil.com/login?a=1").hits[0]?.value, "http://evil.com/login?a=1");
+    assert.equal(splitIndicators("https://evil.com/?q=a;b").hits[0]?.value, "https://evil.com/?q=a;b");
   });
 });
