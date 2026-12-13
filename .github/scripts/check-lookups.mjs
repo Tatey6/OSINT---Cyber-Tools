@@ -27,13 +27,16 @@ import { fileURLToPath } from "node:url";
 import { fillTemplate, lookupSpec, detect } from "../../lookup.js";
 
 // Safe, public sample indicators. Nothing here is private or sensitive:
-// Google's DNS server, google.com, and the EICAR antivirus test file's hashes.
+// Google's DNS server, google.com, the EICAR antivirus test file's hashes, Google's network (AS15169)
+// and a public ATT&CK technique.
 export const SAMPLES = {
   ip: { type: "ipv4", value: "8.8.8.8" },
   domain: { type: "domain", value: "google.com" },
   url: { type: "url", value: "https://www.google.com/" },
   email: { type: "email", value: "test@example.com" },
   cve: { type: "cve", value: "CVE-2021-44228" },
+  asn: { type: "asn", value: "AS15169" },             // Google's network
+  attack: { type: "attack", value: "T1059.001" },     // ATT&CK: PowerShell
   hash: [
     { type: "sha256", value: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f" },
     { type: "md5", value: "44d88612fea8a8f36de82e1278abb02f" },

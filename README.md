@@ -31,7 +31,7 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 ## Features
 
 ### Indicator lookup
-Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address or CVE ID. The page detects what it is and shows one-click lookups in every relevant tool.
+Paste an IP, domain, URL, file hash (MD5, SHA-1 or SHA-256), email address, CVE ID, ASN (`AS15169`) or MITRE ATT&CK ID (technique `T1059.001`, group `G0007` or software `S0002`). The page detects what it is and shows one-click lookups in every relevant tool.
 
 - **Defanged input works.** `hxxps://evil[.]com`, `hxxps[:]//evil[.]com` and `bob[@]phish[.]co` are re-fanged automatically. Brackets, quotes and a full stop around a value are dropped, and `1.2.3.4:8080` or `evil.com:443` looks up the host (the port is noted).
 - **Safe Links and Proofpoint links are unwrapped.** Paste a Microsoft Safe Links (email or Teams), Google redirect or Proofpoint URL Defense link and the lookups go to the real link inside, decoded in your browser. The wrapped link itself is never looked up: it can identify the person the email was sent to. Mimecast links keep the real link on Mimecast's servers, so they get a note instead (plus the destination domain's lookups when the link shows it).

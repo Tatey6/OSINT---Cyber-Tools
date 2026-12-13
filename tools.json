@@ -20,7 +20,9 @@
     "url":    ["virustotal", "urlhaus", "google-safe-browsing", "wayback-machine", "intelligence-x"],
     "hash":   ["virustotal", "malwarebazaar", "hybrid-analysis", "otx-alienvault", "joe-sandbox", "cisco-talos", "intelligence-x"],
     "email":  ["intelligence-x", "have-i-been-pwned"],
-    "cve":    ["nvd", "cve-details", "circl-cve-search", "vulners", "exploit-db"]
+    "cve":    ["nvd", "cve-details", "circl-cve-search", "vulners", "exploit-db"],
+    "asn":    ["bgp-he-net", "ipinfo", "cloudflare-radar"],
+    "attack": ["mitre-attack"]
   },
   "tools": [
     {
@@ -329,6 +331,9 @@
       "tags": ["intel"],
       "opsec": "reference",
       "opsecNote": "",
+      "lookups": {
+        "attack": "https://attack.mitre.org/{attackpath}/"
+      },
       "reviewed": "2026-11-24"
     },
     {
@@ -342,7 +347,8 @@
       "opsecNote": "Traffic data is passive. Its URL Scanner is public by default and visits the site.",
       "lookups": {
         "ip": "https://radar.cloudflare.com/ip/{value}",
-        "domain": "https://radar.cloudflare.com/domains/domain/{value}"
+        "domain": "https://radar.cloudflare.com/domains/domain/{value}",
+        "asn": "https://radar.cloudflare.com/as{asnum}"
       },
       "reviewed": "2026-11-24"
     },
@@ -809,7 +815,8 @@
       "opsec": "passive",
       "opsecNote": "",
       "lookups": {
-        "ip": "https://ipinfo.io/{value}"
+        "ip": "https://ipinfo.io/{value}",
+        "asn": "https://ipinfo.io/AS{asnum}"
       },
       "reviewed": "2026-11-24"
     },
@@ -823,7 +830,8 @@
       "opsec": "passive",
       "opsecNote": "",
       "lookups": {
-        "ip": "https://bgp.he.net/ip/{value}"
+        "ip": "https://bgp.he.net/ip/{value}",
+        "asn": "https://bgp.he.net/AS{asnum}"
       },
       "reviewed": "2026-11-24"
     },

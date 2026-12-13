@@ -92,7 +92,7 @@ body:
     attributes:
       label: Lookup links
       description: |
-        Optional, and only for passive lookups. Adds the tool to the indicator lookup box. One per line as `type: link`, where type is ip, domain, url, hash, email or cve. Put `{value}` where the indicator goes, or `{enc}` if it comes after a `?` or `#`. Leave empty if unsure.
+        Optional, and only for passive lookups. Adds the tool to the indicator lookup box. One per line as `type: link`, where type is ip, domain, url, hash, email, cve, asn or attack. Put `{value}` where the indicator goes, or `{enc}` if it comes after a `?` or `#`. Leave empty if unsure.
       placeholder: |
         ip: https://threatfox.abuse.ch/browse.php?search=ioc%3A{enc}
         domain: https://threatfox.abuse.ch/browse.php?search=ioc%3A{enc}

@@ -42,8 +42,8 @@ export function flagTools(data) {
       const m = RISKY_WORDS.exec(t.desc || "");
       if (m) why.push(`rated ${RATING[t.opsec]} but its description mentions "${m[1].toLowerCase()}"`);
     }
-    // CVE lookups are fine on a Reference tool: a CVE ID is public and says nothing about the analyst's case.
-    const sensitive = Object.keys(t.lookups || {}).filter(k => k !== "cve");
+    // CVE and ATT&CK lookups are fine on a Reference tool: those IDs are public and say nothing about the analyst's case.
+    const sensitive = Object.keys(t.lookups || {}).filter(k => k !== "cve" && k !== "attack");
     if (t.opsec === "reference" && sensitive.length) why.push(`rated Reference (no indicator entered) but has ${sensitive.join(", ")} lookup buttons`);
     if (t.opsec === "public" && !SAYS_PUBLIC.test(t.opsecNote || "")) why.push("its OPSEC note doesn't clearly say what becomes public");
     if (t.opsec === "active" && !SAYS_CONTACT.test(t.opsecNote || "")) why.push("its OPSEC note doesn't clearly say what gets contacted");
