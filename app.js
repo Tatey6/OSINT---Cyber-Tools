@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261214";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261215";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -480,7 +480,7 @@ function renderPivot() {
     <span class="pivot-type${NO_BUTTONS.has(hit.type) ? " bad" : ""}">${esc(labelFor(hit))}</span>
     <span class="pivot-value">${esc(hit.value)}</span>
     ${viaNote(hit)}
-    ${fromText ? `<span class="pivot-refanged">found in your text${bulk.words ? `, ${bulk.words} word${bulk.words === 1 ? "" : "s"} ignored` : ""}</span>`
+    ${fromText ? `<span class="pivot-refanged">found in your text</span>`
       : wasFanged && !hit.via ? `<span class="pivot-refanged">re-fanged from your input</span>` : ""}
     ${hit.port ? `<span class="pivot-refanged">port ${esc(hit.port)} left out</span>` : ""}
     <button class="btn small" type="button" id="pivot-copy">Copy</button>
@@ -503,7 +503,6 @@ function renderBulk(out, bulk) {
   let html = `<div class="pivot-detect">
     <span class="pivot-type">${n} indicator${n === 1 ? "" : "s"}</span>
     <span>${Object.entries(counts).map(([k, v]) => `${v} × ${esc(k)}`).join(" · ")}</span>
-    ${bulk.words ? `<span class="pivot-refanged">${bulk.words} word${bulk.words === 1 ? "" : "s"} ignored</span>` : ""}
     <button class="btn small" type="button" id="bulk-copy">Copy all</button>
     <button class="btn small" type="button" id="bulk-copy-defanged">Copy all defanged</button>
   </div>`;

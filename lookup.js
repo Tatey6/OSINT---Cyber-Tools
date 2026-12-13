@@ -10,7 +10,7 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261214";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261215";
 export { TLDS_UPDATED };
 
 export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
