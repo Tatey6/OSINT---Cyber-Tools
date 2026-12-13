@@ -72,6 +72,12 @@ ${lines.join("\n")}
 `;
 }
 
+// The new ?v= number: today's date, or the next number if today's (or a later one) is
+// already used, because Validate refuses a code change that keeps the old number.
+export function nextVersion(today, current) {
+  return !/^\d{8}$/.test(current || "") || today > current ? today : String(+current + 1);
+}
+
 // Set every ?v=YYYYMMDD in a file to the new version.
 export function bumpVersions(text, version) {
   return text.replace(/\?v=\d{8}\b/g, `?v=${version}`);
@@ -107,7 +113,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const today = new Date().toISOString().slice(0, 10);
     const note = `Last change: ${today}, from IANA list version ${version} (${added.length} added).`;
     writeFileSync(new URL("tlds.js", ROOT), renderTlds(list, today, note));
-    const v = today.replace(/-/g, "");
+    const current = (readFileSync(new URL("index.html", ROOT), "utf8").match(/\?v=(\d{8})\b/) || [])[1];
+    const v = nextVersion(today.replace(/-/g, ""), current);
     for (const f of VERSIONED_FILES) {
       const path = new URL(f, ROOT);
       writeFileSync(path, bumpVersions(readFileSync(path, "utf8"), v));

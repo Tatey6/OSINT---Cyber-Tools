@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseIana, mergeEndings, renderTlds, bumpVersions, VERSIONED_FILES } from "../scripts/update-tlds.mjs";
+import { parseIana, mergeEndings, renderTlds, bumpVersions, nextVersion, VERSIONED_FILES } from "../scripts/update-tlds.mjs";
 import { TLDS, TLDS_UPDATED } from "../../tlds.js";
 
 // A stand-in for IANA's file: the current list in capitals, plus a header.
@@ -59,6 +59,15 @@ describe("renderTlds", () => {
     assert.ok(TLDS.size > 1400, `only ${TLDS.size} endings`);
     for (const t of TLDS) assert.match(t, /^[a-z0-9-]+$/);
   });
+});
+
+describe("nextVersion", () => {
+  test("today's date when it's newer than the current number", () => assert.equal(nextVersion("20261215", "20261214"), "20261215"));
+  test("the next number when today's is already used (Validate needs a new one)", () => {
+    assert.equal(nextVersion("20261215", "20261215"), "20261216");
+    assert.equal(nextVersion("20261215", "20261220"), "20261221");
+  });
+  test("today's date when the current number can't be read", () => assert.equal(nextVersion("20261215", undefined), "20261215"));
 });
 
 describe("bumpVersions", () => {

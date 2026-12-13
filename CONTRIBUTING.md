@@ -153,4 +153,10 @@ If you changed `lookup.js` (the lookup box's code), also run its tests. Known ga
 node --test ".github/tests/*.test.mjs"
 ```
 
+If you changed `app.js`, `lookup.js`, `tlds.js`, `styles.css`, `theme.js` or `fonts/fonts.css`, set one new 8-digit `?v=` number on all 6 versioned links (4 in `index.html`, the `lookup.js` import at the top of `app.js`, the `tlds.js` import at the top of `lookup.js`), so browsers don't mix old and new files. Validate checks this on every pull request. To check it yourself:
+
+```
+node .github/scripts/check-version.mjs
+```
+
 To preview the site on your own computer, run `python3 -m http.server` in the repo folder and open `http://localhost:8000`. Opening `index.html` by double-clicking it won't load the tools, because browsers block pages opened from disk from reading other files.
