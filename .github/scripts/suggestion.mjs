@@ -244,7 +244,7 @@ export async function checkLink(url) {
 // ════════ The review comment ════════
 const OPSEC_LABEL = { public: "🔴 Submissions public", active: "🟠 Contacts target", passive: "🟢 Passive lookup", reference: "⚪ Reference" };
 function fence(s) { return "````json\n" + s + "\n````"; }
-function cell(s) { return String(s).replace(/\|/g, "\\|").replace(/\n/g, " "); }
+function cell(s) { return String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " "); }
 
 export function reviewComment({ entry, newCategory, errors, warnings, link, data, mode }) {
   const catLabel = id => (data.categories.find(c => c.id === id) || newCategory || {}).label || id;

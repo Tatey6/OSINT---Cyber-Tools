@@ -153,6 +153,11 @@ describe("report", () => {
     assert.match(r.md, /A\\\|B/);                                        // a | in a name can't break the table
     assert.match(r.md, /\| E \| home page \| \[home page\]/);
   });
+  test("a backslash in a name or reason can't break the table either (CodeQL alert #5)", () => {
+    const r = report([{ ...item({ tool: "C:\\x|y" }), level: "broken", reason: "a\\|b" }]);
+    assert.match(r.md, /\| C:\\\\x\\\|y \|/);
+    assert.match(r.md, /\| a\\\\\\\|b \|/);
+  });
   test("without a browser (no home pages) it reads like before", () => {
     const r = report(rows.filter(x => x.kind !== "home"));
     assert.doesNotMatch(r.md, /home pages/);

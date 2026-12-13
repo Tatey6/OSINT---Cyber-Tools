@@ -353,7 +353,7 @@ export function report(results, runUrl = "", note = "") {
   const by = (rows, lvl) => sorted(rows.filter(r => r.level === lvl));
   const broken = by(lookups, "broken"), changed = by(lookups, "changed"), blocked = by(lookups, "blocked"), ok = by(lookups, "ok");
   const look = [...by(lookups, "look"), ...by(homes, "look")], homesBlocked = by(homes, "blocked");
-  const clean = s => String(s).replace(/\|/g, "\\|");
+  const clean = s => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
   const tested = r => r.kind === "home" ? `[home page](${r.url})` : `[${clean(r.sample.length > 20 ? r.sample.slice(0, 12) + "…" : r.sample)}](${r.url})`;
   const table = rows => ["| Tool | Lookup | Tested with | Result |", "|---|---|---|---|",
     ...rows.map(r => `| ${clean(r.tool)} | ${r.kind === "home" ? "home page" : r.kind} | ${tested(r)} | ${clean(r.reason)} |`)].join("\n");
