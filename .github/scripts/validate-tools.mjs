@@ -9,9 +9,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const OPSEC = ["public", "active", "passive", "reference"];
-export const LOOKUP_TYPES = ["ip", "domain", "url", "hash", "email", "cve"];
+export const LOOKUP_TYPES = ["ip", "domain", "url", "hash", "email", "cve", "asn", "attack"];
 export const HASH_TYPES = ["md5", "sha1", "sha256"];
-const PLACEHOLDERS = ["value", "enc", "enc2", "hashtype", "cveyear", "cvenum"];
+const PLACEHOLDERS = ["value", "enc", "enc2", "hashtype", "cveyear", "cvenum", "asnum", "attackpath"];
 const TOP_FIELDS = ["$comment", "categories", "extraTags", "lookupOrder", "tools"];
 const TOOL_FIELDS = ["id", "name", "url", "desc", "cats", "tags", "opsec", "opsecNote", "lookups", "lookupLabel", "added", "reviewed"];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

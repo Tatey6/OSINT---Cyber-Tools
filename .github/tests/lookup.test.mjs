@@ -60,7 +60,7 @@ describe("detect: recognises each indicator type", () => {
   });
 
   test("every type has a label and a lookup group", () => {
-    for (const type of ["ipv4", "ipv6", "domain", "url", "md5", "sha1", "sha256", "email", "cve"]) {
+    for (const type of ["ipv4", "ipv6", "domain", "url", "md5", "sha1", "sha256", "email", "cve", "asn", "attack"]) {
       assert.ok(TYPE_LABEL[type], `no label for ${type}`);
       assert.ok(LOOKUP_KEY[type], `no lookup group for ${type}`);
     }
@@ -215,6 +215,7 @@ describe("tools.json: every lookup button builds a working address", () => {
     ["ipv4", "8.8.8.8"], ["ipv6", "2001:4860:4860::8888"], ["domain", "google.com"],
     ["url", "https://www.google.com/"], ["md5", EICAR.md5], ["sha1", EICAR.sha1],
     ["sha256", EICAR.sha256], ["email", "test@example.com"], ["cve", "CVE-2021-44228"],
+    ["asn", "AS15169"], ["attack", "T1059.001"], ["attack", "G0007"], ["attack", "S0002"],
   ];
   for (const [type, value] of samples) {
     test(`${type} ${value}`, () => {
@@ -232,7 +233,7 @@ describe("tools.json: every lookup button builds a working address", () => {
         const where = `${l.id}: ${l.href}`;
         assert.ok(l.label && l.label.trim(), `${l.id} has no button label`);
         assert.equal(new URL(l.href).protocol, "https:", where);
-        assert.doesNotMatch(l.href, /\{(value|enc2|enc|hashtype|cveyear|cvenum)\}/, `placeholder left in ${where}`);
+        assert.doesNotMatch(l.href, /\{(value|enc2|enc|hashtype|cveyear|cvenum|asnum|attackpath)\}/, `placeholder left in ${where}`);
       }
     });
   }
@@ -405,7 +406,7 @@ describe("unwrapping Safe Links, Google redirects and Proofpoint", () => {
 describe("passiveOnly: the lookup buttons Passive only keeps", () => {
   const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
   const rating = Object.fromEntries(data.tools.map(t => [t.id, t.opsec]));
-  const samples = [["ipv4", "8.8.8.8"], ["domain", "google.com"], ["url", "https://www.google.com/"], ["sha256", EICAR.sha256], ["md5", EICAR.md5], ["email", "test@example.com"], ["cve", "CVE-2021-44228"]];
+  const samples = [["ipv4", "8.8.8.8"], ["domain", "google.com"], ["url", "https://www.google.com/"], ["sha256", EICAR.sha256], ["md5", EICAR.md5], ["email", "test@example.com"], ["cve", "CVE-2021-44228"], ["asn", "AS15169"], ["attack", "T1059.001"]];
   test("keeps only tools rated passive or reference, in the same order", () => {
     for (const [type, value] of samples) {
       const all = lookupsFor(data.tools, data.lookupOrder, type, value);
@@ -524,5 +525,50 @@ describe("copy as table", () => {
   test("labels and notes match the site's", () => {
     assert.equal(hitLabel({ type: "internal", kind: "email" }), "Email address (not public)");
     assert.equal(hitNote({ type: "domain", value: "evil.com" }), "");
+  });
+});
+
+// ── ASNs and ATT&CK IDs (item 7) ──
+describe("ASNs and ATT&CK IDs", () => {
+  const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url), "utf8"));
+  test("ASNs are recognised and written one way", () => {
+    for (const [input, value] of [["AS15169", "AS15169"], ["as15169", "AS15169"], ["ASN15169", "AS15169"], ["AS015169", "AS15169"], ["AS1", "AS1"], ["AS4294967294", "AS4294967294"]])
+      assert.deepEqual(detect(input), { type: "asn", value }, input);
+  });
+  test("reserved or impossible ASNs, and look-alikes, aren't", () => {
+    for (const input of ["AS0", "AS4294967295", "AS99999999999", "AS", "AS-15169", "AS 15169", "BAS15169", "AS15169x"])
+      assert.ok(!detect(input) || detect(input).type !== "asn", input);
+  });
+  test("ATT&CK techniques, sub-techniques, groups and software are recognised", () => {
+    for (const [input, value] of [["T1059", "T1059"], ["T1059.001", "T1059.001"], ["t1059.001", "T1059.001"], ["G0007", "G0007"], ["s0002", "S0002"]])
+      assert.deepEqual(detect(input), { type: "attack", value }, input);
+  });
+  test("other ATT&CK-like codes aren't (tactics, mitigations, wrong lengths)", () => {
+    for (const input of ["TA0001", "M1036", "C0010", "DS0009", "T105", "T10590", "T1059.01", "T1059.0001", "G007", "S00002", "X1059"])
+      assert.ok(!detect(input) || detect(input).type !== "attack", input);
+  });
+  test("where each ID lives on attack.mitre.org", () => {
+    assert.equal(L.attackPath("T1059"), "techniques/T1059");
+    assert.equal(L.attackPath("T1059.001"), "techniques/T1059/001");
+    assert.equal(L.attackPath("G0007"), "groups/G0007");
+    assert.equal(L.attackPath("S0002"), "software/S0002");
+  });
+  test("{asnum} and {attackpath}", () => {
+    assert.equal(fillTemplate("https://x.example.com/as{asnum}", "AS15169", "asn"), "https://x.example.com/as15169");
+    assert.equal(fillTemplate("https://attack.mitre.org/{attackpath}/", "T1059.001", "attack"), "https://attack.mitre.org/techniques/T1059/001/");
+  });
+  test("the real buttons: 3 ASN tools and MITRE ATT&CK, at the addresses checked on 13 Dec", () => {
+    assert.deepEqual(lookupsFor(data.tools, data.lookupOrder, "asn", "AS15169").map(l => l.href), [
+      "https://bgp.he.net/AS15169", "https://ipinfo.io/AS15169", "https://radar.cloudflare.com/as15169"]);
+    assert.deepEqual(["T1059.001", "G0007", "S0002"].map(v => lookupsFor(data.tools, data.lookupOrder, "attack", v)[0].href), [
+      "https://attack.mitre.org/techniques/T1059/001/", "https://attack.mitre.org/groups/G0007/", "https://attack.mitre.org/software/S0002/"]);
+  });
+  test("found in ticket text and alerts", () => {
+    const r = splitIndicators("Beacon to 8.8.8.8 (AS15169). Technique: T1059.001, actor G0007 using Mimikatz (S0002).");
+    assert.deepEqual(r.hits.map(h => `${h.type}:${h.value}`), ["ipv4:8.8.8.8", "asn:AS15169", "attack:T1059.001", "attack:G0007", "attack:S0002"]);
+  });
+  test("existing indicators are read exactly as before", () => {
+    for (const [v, type] of [["8.8.8.8", "ipv4"], ["google.com", "domain"], ["CVE-2021-44228", "cve"], ["AS400.example.com", "domain"], ["invoice.pdf", "internal"], [EICAR.md5, "md5"]])
+      assert.equal(detect(v).type, type, v);
   });
 });

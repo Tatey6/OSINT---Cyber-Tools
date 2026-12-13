@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, reportProblemUrl, catFromHash, hashForCat, hasLookup, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261218";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, reportProblemUrl, catFromHash, hashForCat, hasLookup, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261219";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -463,6 +463,10 @@ function pivotGroups(hit) {
     html += hostGroup(hit.value.split("@")[1], "Look up the sender's");
   } else if (hit.type === "cve") {
     html += pivotGroup("Look up this CVE", hit.type, hit.value);
+  } else if (hit.type === "asn") {
+    html += pivotGroup("Look up this network (ASN)", hit.type, hit.value);
+  } else if (hit.type === "attack") {
+    html += pivotGroup("Look up this ATT&CK ID", hit.type, hit.value);
   }
   return html;
 }

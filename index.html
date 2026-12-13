@@ -17,10 +17,10 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#000435">
 <link rel="preload" href="fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261218">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261219">
 <link rel="preload" href="tools.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261218">
-<script src="theme.js?v=20261218"></script>
+<link rel="stylesheet" href="styles.css?v=20261219">
+<script src="theme.js?v=20261219"></script>
 </head>
 <body>
 
@@ -64,7 +64,7 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-inner">
     <h1 id="hero-title">Look up an indicator</h1>
-    <p class="hero-sub">Paste an IP, domain, URL, file hash, email or CVE for one-click lookups in the right tools. Defanged input like <code>hxxp://evil[.]com</code> works too, Safe Links and Proofpoint links are unwrapped, and a list or a few lines from a ticket or log work as well.</p>
+    <p class="hero-sub">Paste an IP, domain, URL, file hash, email, CVE, ASN or ATT&amp;CK ID for one-click lookups in the right tools. Defanged input like <code>hxxp://evil[.]com</code> works too, Safe Links and Proofpoint links are unwrapped, and a list or a few lines from a ticket or log work as well.</p>
     <div class="lookup" id="lookup">
       <svg class="lookup-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
       <label for="pivot-input" class="visually-hidden">Indicator to look up</label>
@@ -107,6 +107,8 @@
         <button class="filter-btn" data-cat="lookup-hash" title="Tools with a lookup button for a file hash"><span class="label">Hash lookups</span><span class="count"></span></button>
         <button class="filter-btn" data-cat="lookup-email" title="Tools with a lookup button for an email address"><span class="label">Email lookups</span><span class="count"></span></button>
         <button class="filter-btn" data-cat="lookup-cve" title="Tools with a lookup button for a CVE"><span class="label">CVE lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-asn" title="Tools with a lookup button for an autonomous system number (AS15169)"><span class="label">ASN lookups</span><span class="count"></span></button>
+        <button class="filter-btn" data-cat="lookup-attack" title="Tools with a lookup button for a MITRE ATT&amp;CK technique, group or software ID"><span class="label">ATT&amp;CK lookups</span><span class="count"></span></button>
       </div>
     </nav>
 
@@ -194,6 +196,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=20261218"></script>
+<script type="module" src="app.js?v=20261219"></script>
 </body>
 </html>

@@ -104,7 +104,7 @@ When unsure, pick the more cautious rating.
 
 ### Lookups
 
-Lookup types are `ip`, `domain`, `url`, `hash`, `email` and `cve`. Each one is a URL with a placeholder where the indicator goes:
+Lookup types are `ip`, `domain`, `url`, `hash`, `email`, `cve`, `asn` (an autonomous system number such as `AS15169`) and `attack` (a MITRE ATT&CK technique, sub-technique, group or software ID such as `T1059.001`, `G0007` or `S0002`). Each one is a URL with a placeholder where the indicator goes:
 
 | Placeholder | Becomes |
 |---|---|
@@ -113,6 +113,8 @@ Lookup types are `ip`, `domain`, `url`, `hash`, `email` and `cve`. Each one is a
 | `{enc2}` | Encoded twice (only VirusTotal's URL search needs this) |
 | `{hashtype}` | `md5`, `sha1` or `sha256` |
 | `{cveyear}` / `{cvenum}` | For `CVE-2024-3400`: `2024` / `2024-3400` |
+| `{asnum}` | For `AS15169`: `15169` (`{value}` gives `AS15169`) |
+| `{attackpath}` | Where the ID lives on attack.mitre.org: `techniques/T1059/001`, `groups/G0007` or `software/S0002` |
 
 To limit a hash lookup to one hash type, or give the button its own label:
 

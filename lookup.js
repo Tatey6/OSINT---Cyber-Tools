@@ -10,17 +10,27 @@
 // to private addresses are detected as type "internal": they get a warning and no
 // lookup buttons, so they never end up in a public tool's logs.
 
-import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261218";
+import { TLDS, TLDS_UPDATED } from "./tlds.js?v=20261219";
 export { TLDS_UPDATED };
 
-export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve" };
-export const TYPE_LABEL = { ipv4:"IPv4 address", ipv6:"IPv6 address", domain:"Domain", url:"URL", md5:"MD5 hash", sha1:"SHA-1 hash", sha256:"SHA-256 hash", email:"Email address", cve:"CVE", internal:"Not public", wrapped:"Protected link" };
+export const LOOKUP_KEY = { ipv4:"ip", ipv6:"ip", domain:"domain", url:"url", md5:"hash", sha1:"hash", sha256:"hash", email:"email", cve:"cve", asn:"asn", attack:"attack" };
+export const TYPE_LABEL = { ipv4:"IPv4 address", ipv6:"IPv6 address", domain:"Domain", url:"URL", md5:"MD5 hash", sha1:"SHA-1 hash", sha256:"SHA-256 hash", email:"Email address", cve:"CVE", asn:"ASN", attack:"ATT&CK ID", internal:"Not public", wrapped:"Protected link" };
 
 export function fillTemplate(tpl, value, type) {
   const E = encodeURIComponent;
-  const parts = { value, enc: E(value), enc2: E(E(value)), hashtype: type, cveyear: "", cvenum: "" };
+  const parts = { value, enc: E(value), enc2: E(E(value)), hashtype: type, cveyear: "", cvenum: "", asnum: "", attackpath: "" };
   if (type === "cve") { parts.cveyear = value.split("-")[1]; parts.cvenum = value.replace(/^CVE-/, ""); }
-  return tpl.replace(/\{(value|enc2|enc|hashtype|cveyear|cvenum)\}/g, (m, k) => parts[k]);
+  if (type === "asn") parts.asnum = value.replace(/^AS/i, "");
+  if (type === "attack") parts.attackpath = attackPath(value);
+  return tpl.replace(/\{(value|enc2|enc|hashtype|cveyear|cvenum|asnum|attackpath)\}/g, (m, k) => parts[k]);
+}
+// Where an ATT&CK ID lives on attack.mitre.org: T1059 → techniques/T1059, T1059.001 → techniques/T1059/001,
+// G0007 → groups/G0007, S0002 → software/S0002.
+export function attackPath(id) {
+  const v = String(id).toUpperCase();
+  if (v[0] === "G") return `groups/${v}`;
+  if (v[0] === "S") return `software/${v}`;
+  return `techniques/${v.replace(".", "/")}`;
 }
 // One lookup entry in tools.json can be a plain address or { url, only, label }.
 export function lookupSpec(raw) {
@@ -200,6 +210,12 @@ export function unwrapLink(full) {
 
 export function detect(v, depth = 0) {
   if (/^CVE-\d{4}-\d{4,}$/i.test(v)) return { type: "cve", value: v.toUpperCase() };
+  // An autonomous system number (AS15169, ASN15169). 0 and 4294967295 are reserved, so not looked up.
+  const asn = /^ASN?(\d{1,10})$/i.exec(v);
+  if (asn) return +asn[1] >= 1 && +asn[1] <= 4294967294 ? { type: "asn", value: "AS" + (+asn[1]) } : null;
+  // A MITRE ATT&CK technique (T1059), sub-technique (T1059.001), group (G0007) or software (S0002).
+  // Checked before domains, so T1059.001 isn't mistaken for a file name.
+  if (/^(?:T\d{4}(?:\.\d{3})?|G\d{4}|S\d{4})$/i.test(v)) return { type: "attack", value: v.toUpperCase() };
   if (/^[a-f0-9]{32}$/i.test(v)) return { type: "md5", value: v.toLowerCase() };
   if (/^[a-f0-9]{40}$/i.test(v)) return { type: "sha1", value: v.toLowerCase() };
   if (/^[a-f0-9]{64}$/i.test(v)) return { type: "sha256", value: v.toLowerCase() };
