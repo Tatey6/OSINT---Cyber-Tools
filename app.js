@@ -1,5 +1,5 @@
 // SpotLight app code (moved out of index.html, upgrade step 5).
-import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261215";
+import { TYPE_LABEL, TLDS_UPDATED, refang, defangHit, isIPv4, isIPv6, isDomain, isPublicName, privateIPv4, privateIPv6, detect, splitIndicators, passiveOnly, favouritesFirst, markdownTable, hitLabel, lookupsFor as sharedLookupsFor } from "./lookup.js?v=20261216";
 // The tool list lives in tools.json. This page loads it on start-up, so the
 // list can be edited (by hand or by the suggestion pipeline) without touching code.
 let TOOLS = [];
@@ -95,6 +95,7 @@ function toggleFav(id) {
   store(LS_KEY, [...favs]);
   updateCounts();
   render();
+  if (pivotInput.value.trim()) renderPivot();   // starred tools move to the front of the lookup buttons
 }
 function openNote(id) { editing = id; draft = notes[id] || ""; render(); }
 function closeNote() { editing = null; draft = ""; render(); }
@@ -362,13 +363,13 @@ function lookupsFor(type, value) { return sharedLookupsFor(TOOLS, LOOKUP_ORDER, 
 let passiveHidden = 0;
 function pivotGroup(title, type, value) {
   const all = lookupsFor(type, value);
-  const shown = activeCat === "passive" ? passiveOnly(all, TOOLS) : all;
+  const shown = favouritesFirst(activeCat === "passive" ? passiveOnly(all, TOOLS) : all, favs);   // starred tools first
   passiveHidden += all.length - shown.length;
   const links = shown.map(l => {
     const t = toolById(l.id);
     const op = t && OPSEC_LABEL[t.opsec] ? t.opsec : "reference";
     const tip = OPSEC_LABEL[op] + (t && t.opsecNote ? `: ${t.opsecNote}` : "");
-    return `<a class="pivot-link op-${op}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" data-tool="${esc(l.id)}" title="${esc(tip)}"><span class="pivot-dot" aria-hidden="true"></span>${esc(l.label)}<span class="visually-hidden"> (${OPSEC_LABEL[op]})</span>${ICON.open}</a>`;
+    return `<a class="pivot-link op-${op}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" data-tool="${esc(l.id)}" title="${esc(tip)}"><span class="pivot-dot" aria-hidden="true"></span>${favs.has(l.id) ? `<span class="pivot-fav" aria-hidden="true">★</span>` : ""}${esc(l.label)}<span class="visually-hidden"> (${favs.has(l.id) ? "favourite, " : ""}${OPSEC_LABEL[op]})</span>${ICON.open}</a>`;
   }).join("");
   return links ? `<div class="pivot-group"><div class="pivot-group-title">${title}</div><div class="pivot-links">${links}</div></div>` : "";
 }
@@ -386,9 +387,7 @@ function hostGroup(h, label) {
 }
 
 // What to call an indicator: an internal one is named after what it looks like ("Domain (not public)").
-function labelFor(hit) {
-  return hit.type === "internal" ? `${TYPE_LABEL[hit.kind] || "Name"} (not public)` : TYPE_LABEL[hit.type];
-}
+function labelFor(hit) { return hitLabel(hit); }
 const NO_BUTTONS = new Set(["internal", "wrapped"]);
 // "unwrapped from Microsoft Safe Links": shown next to a link that was inside a protection wrapper.
 function viaNote(hit) {
@@ -505,6 +504,7 @@ function renderBulk(out, bulk) {
     <span>${Object.entries(counts).map(([k, v]) => `${v} × ${esc(k)}`).join(" · ")}</span>
     <button class="btn small" type="button" id="bulk-copy">Copy all</button>
     <button class="btn small" type="button" id="bulk-copy-defanged">Copy all defanged</button>
+    <button class="btn small" type="button" id="bulk-copy-table" title="A Markdown table (type, defanged indicator, note) for a ticket">Copy as table</button>
   </div>`;
   if (bulk.more) html += `<p class="pivot-warn">Showing the first ${n}. ${bulk.more} more were left out; look them up in smaller batches.</p>`;
   if (bulk.unknown.length) html += `<p class="pivot-warn">Not recognised, so skipped: <code>${bulk.unknown.slice(0, 10).map(esc).join("</code>, <code>")}</code>${bulk.unknown.length > 10 ? ` and ${bulk.unknown.length - 10} more` : ""}.</p>`;
@@ -549,6 +549,7 @@ document.getElementById("pivot-clear").addEventListener("click", () => { pivotIn
 document.getElementById("pivot-out").addEventListener("click", e => {
   if (e.target.id === "pivot-show-all") { setFilter("all"); return; }
   if (bulkCurrent && e.target.id === "bulk-copy") { copyText(bulkCurrent.map(h => h.value).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length}`)); return; }
+  if (bulkCurrent && e.target.id === "bulk-copy-table") { copyText(markdownTable(bulkCurrent)).then(() => showToast(`Copied a table of ${bulkCurrent.length}`)); return; }
   if (bulkCurrent && e.target.id === "bulk-copy-defanged") { copyText(bulkCurrent.map(defangHit).join("\n")).then(() => showToast(`Copied ${bulkCurrent.length} defanged`)); return; }
   if (!pivotCurrent) return;
   if (e.target.id === "pivot-copy") copyText(pivotCurrent.value).then(() => showToast("Copied"));
