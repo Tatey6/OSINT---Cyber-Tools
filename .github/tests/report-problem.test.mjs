@@ -39,7 +39,9 @@ describe("report a problem: the form", () => {
   });
   test("it points security problems to private reporting", () => {
     assert.match(form, /security\/advisories\/new/);
-    assert.match(readFileSync(new URL("../ISSUE_TEMPLATE/config.yml", import.meta.url), "utf8"), /security\/advisories\/new/);
+  });
+  test("the issue chooser has no second security entry (GitHub adds its own)", () => {
+    assert.doesNotMatch(readFileSync(new URL("../ISSUE_TEMPLATE/config.yml", import.meta.url), "utf8"), /contact_links/);
   });
   test("the suggestion robot ignores a problem report", () => {
     const body = "### Tool\n\nVirusTotal (virustotal)\n\n### What's wrong?\n\nA lookup button doesn't show results\n\n### Details\n\nThe URL lookup says Something went wrong.\n\n### Checks\n\n- [X] I checked in a private window, signed out";
