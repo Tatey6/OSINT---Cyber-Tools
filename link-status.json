@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-07",
+  "checked": "2026-12-14",
   "tools": {
     "abuseipdb": "blocked",
     "any-run": "ok",
@@ -11,7 +11,7 @@
     "circl-hashlookup": "ok",
     "cisco-talos": "ok",
     "cloudflare-radar": "blocked",
-    "crt-sh": "dead",
+    "crt-sh": "ok",
     "cve-details": "blocked",
     "cyberchef": "ok",
     "cybergordon": "ok",
@@ -30,7 +30,7 @@
     "hudson-rock-free-tools": "ok",
     "hybrid-analysis": "ok",
     "ichi-internet-cyber-health-index": "ok",
-    "intelligence-x": "ok",
+    "intelligence-x": "dead",
     "ipgeolocation-io": "ok",
     "ipinfo": "ok",
     "ipvoid": "ok",
