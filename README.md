@@ -10,13 +10,13 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 
 ## What's included
 
-**<!-- TOOL-COUNT -->92<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
+**<!-- TOOL-COUNT -->93<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
 
 <!-- CATEGORY-TABLE -->
 | Category | Tools | Examples |
 |---|---|---|
 | URL / file scan | 18 | VirusTotal, URLScan.io, Metadefender, URLhaus |
-| Threat intel | 29 | AbuseIPDB, Cisco Talos Intelligence, OTX – AlienVault, GreyNoise |
+| Threat intel | 30 | AbuseIPDB, Cisco Talos Intelligence, OTX – AlienVault, GreyNoise |
 | OSINT | 16 | OSINT Framework, GrayhatWarfare, Wayback Machine, Intelligence X |
 | Malware | 16 | ANY.RUN, Hybrid Analysis, MalwareBazaar, Joe Sandbox |
 | Network / IoT | 19 | TorMap, Shodan, Censys, FullHunt |
@@ -53,7 +53,7 @@ Every tool card shows how the tool handles what you give it, with a short note o
 | 🔴 **Submissions public** | Others can see what you submit | 16 |
 | 🟠 **Contacts target** | The tool connects to the site or IP, so the target sees traffic | 14 |
 | 🟢 **Passive lookup** | Searches existing data only | 46 |
-| ⚪ **Reference** | No indicator needed | 16 |
+| ⚪ **Reference** | No indicator needed | 17 |
 <!-- /OPSEC-TABLE -->
 
 The **Passive only** filter shows just the passive and reference tools, which is a safe default view for newer analysts. It applies to the indicator lookup too: buttons for tools rated Submissions public or Contacts target are hidden, with a note saying how many and a **Show all tools** link.
