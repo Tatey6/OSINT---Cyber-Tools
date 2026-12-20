@@ -1202,6 +1202,21 @@
       "opsec": "active",
       "opsecNote": "Asks Quad9 and Cloudflare for the domain's DNS records live, so its name servers see the queries (from those resolvers, not you). Pasted email headers are sent to Sendfinery's server (they say not stored); for headers with client details use Microsoft Message Header Analyzer.",
       "added": "2026-12-01"
+    },
+    {
+      "id": "multirbl",
+      "name": "MultiRBL",
+      "url": "https://multirbl.valli.org",
+      "desc": "Check an IP address against about 200 DNS blocklists and whitelists at once, plus forward-confirmed reverse DNS. Use it when mail from an IP is being blocked, or to judge a sending server's reputation. Free, no account.",
+      "cats": ["email", "network"],
+      "tags": ["email", "network"],
+      "opsec": "passive",
+      "opsecNote": "MultiRBL asks the blocklists and the IP's reverse DNS over DNS from its own server; the IP itself is never contacted. The page's ad network (EthicalAds) receives the page address, which includes the IP you looked up.",
+      "lookups": {
+        "ip": "https://multirbl.valli.org/lookup/{value}.html"
+      },
+      "added": "2026-12-20",
+      "reviewed": "2026-12-20"
     }
   ]
 }
