@@ -1143,6 +1143,22 @@
       "added": "2026-11-29"
     },
     {
+      "id": "activedns",
+      "name": "ActiveDNS",
+      "url": "https://activedns.net",
+      "desc": "Free DNS search to find domains by wildcard, IP/CIDR (reverse IP) or ASN, plus free monthly domain lists. No account needed.",
+      "cats": ["domain"],
+      "tags": ["domain"],
+      "opsec": "passive",
+      "opsecNote": "",
+      "lookups": {
+        "ip": "https://activedns.net/search/ip/{value}",
+        "domain": "https://activedns.net/search/domain?q={enc}"
+      },
+      "added": "2026-12-20",
+      "reviewed": "2026-12-20"
+    },
+    {
       "id": "spoofcheck",
       "name": "SpoofCheck",
       "url": "https://spoofchecker.online/",
