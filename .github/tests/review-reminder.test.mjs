@@ -12,22 +12,27 @@ const data = JSON.parse(readFileSync(new URL("../../tools.json", import.meta.url
 const tool = (o = {}) => ({ id: "x", name: "X", url: "https://x.example.com", desc: "Looks things up.", cats: ["intel"], tags: ["intel"], opsec: "passive", opsecNote: "", ...o });
 
 describe("review dates in tools.json", () => {
-  test("the 64 audited tools start at 24 Nov; the 26 added since have none", () => {
+  test("the original audit is dated 24 Nov; newer tools are unreviewed or reviewed on their add date", () => {
+    const cutoff = "2026-11-24";
+    const audited = data.tools.filter(t => !t.added || t.added <= cutoff);
+    assert.equal(audited.length, 64);
+    assert.ok(audited.every(t => t.reviewed === cutoff));
     const withDate = data.tools.filter(t => t.reviewed);
-    assert.equal(withDate.length, 64);
-    assert.ok(withDate.every(t => t.reviewed === "2026-11-24" && (!t.added || t.added <= "2026-11-24")));
     const without = data.tools.filter(t => !t.reviewed);
-    assert.equal(without.length, 26);
-    assert.ok(without.every(t => t.added > "2026-11-24"));
+    assert.ok(without.every(t => t.added > cutoff));
+    assert.ok(data.tools.filter(t => t.added > cutoff).every(t => !t.reviewed || t.reviewed === t.added));
+    assert.equal(withDate.length + without.length, data.tools.length);
   });
   test("the validator accepts a review date and refuses a bad or future one", () => {
     const base = JSON.parse(JSON.stringify(data));
-    const errs = d => validate(d, { today: "2026-12-13" }).errors.join("\n");
+    const latest = data.tools.reduce((max, t) => t.reviewed && t.reviewed > max ? t.reviewed : max, "2026-11-24");
+    const tomorrow = new Date(Date.parse(latest) + 86400000).toISOString().slice(0, 10);
+    const errs = d => validate(d, { today: latest }).errors.join("\n");
     assert.equal(errs(base), "");
     base.tools[0].reviewed = "24 Nov";      assert.match(errs(base), /reviewed must be a date/);
     base.tools[0].reviewed = "2026-13-45";  assert.match(errs(base), /reviewed must be a date/);
     base.tools[0].reviewed = "2027-01-01";  assert.match(errs(base), /in the future/);
-    base.tools[0].reviewed = "2026-12-14";  assert.equal(errs(base), "", "tomorrow is allowed (time zones)");
+    base.tools[0].reviewed = tomorrow;      assert.equal(errs(base), "", "tomorrow is allowed (time zones)");
   });
   test("an approved suggestion counts as reviewed on the day it's added", () => {
     const body = "### Tool name\n\nExample Lookup\n\n### Link\n\nhttps://example.com\n\n### What it does\n\nLooks up domains.\n\n### Categories\n\nThreat intel\n\n### OPSEC rating\n\nPassive: searches existing data only\n";
@@ -43,9 +48,9 @@ describe("which tools are due", () => {
     assert.deepEqual(dueTools(d, "2026-12-13").map(x => x.tool.id), ["b", "c", "d"]);   // d is exactly 90 days
     assert.deepEqual(dueTools(d, "2026-12-12").map(x => x.tool.id), ["b", "c"]);        // d is 89 days
   });
-  test("real list: on 1 Feb 2027 the 26 newer tools are due; on 1 May 2027 all 90", () => {
+  test("real list: on 1 Feb 2027 the 26 newer tools are due; on 1 May 2027 all tools are due", () => {
     assert.equal(dueTools(data, "2027-02-01").length, 26);
-    assert.equal(dueTools(data, "2027-05-01").length, 90);
+    assert.equal(dueTools(data, "2027-05-01").length, data.tools.length);
   });
   test("dates", () => {
     assert.equal(daysBetween("2026-11-24", "2027-02-22"), 90);
