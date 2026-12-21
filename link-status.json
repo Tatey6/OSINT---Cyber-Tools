@@ -1,7 +1,8 @@
 {
-  "checked": "2026-12-14",
+  "checked": "2026-12-21",
   "tools": {
     "abuseipdb": "blocked",
+    "activedns": "ok",
     "any-run": "ok",
     "bgp-he-net": "ok",
     "breach-house": "ok",
@@ -30,7 +31,7 @@
     "hudson-rock-free-tools": "ok",
     "hybrid-analysis": "ok",
     "ichi-internet-cyber-health-index": "ok",
-    "intelligence-x": "dead",
+    "intelligence-x": "ok",
     "ipgeolocation-io": "ok",
     "ipinfo": "ok",
     "ipvoid": "ok",
@@ -45,6 +46,7 @@
     "microsoft-message-header-analyzer": "ok",
     "mitre-atlas": "ok",
     "mitre-attack": "ok",
+    "multirbl": "ok",
     "mxtoolbox": "ok",
     "netcraft-site-report": "ok",
     "no-more-ransom": "ok",
@@ -89,7 +91,8 @@
     "wayback-machine": "ok",
     "web-check": "ok",
     "whiteintel": "ok",
-    "whois-lookup": "blocked",
+    "whois-lookup": "dead",
+    "windows-security-log-encyclopedia": "ok",
     "zero-day-clock": "ok"
   }
 }
