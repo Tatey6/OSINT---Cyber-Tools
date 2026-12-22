@@ -1241,6 +1241,18 @@
       "opsecNote": "Looks up DNS and certificate logs from PowerDMARC's servers and may open a subdomain's web page to confirm a takeover, so the target can see that request; PowerDMARC says it keeps no permanent record of checked domains, and the page sets ad and analytics cookies unless you decline them.",
       "added": "2026-12-22",
       "reviewed": "2026-12-22"
+    },
+    {
+      "id": "internet-nl",
+      "name": "Internet.nl",
+      "url": "https://internet.nl",
+      "desc": "Test a website or mail domain against modern standards: IPv6, DNSSEC, HTTPS, security headers, security.txt, CAA and RPKI, plus SPF, DKIM, DMARC, STARTTLS and DANE for email. Scored report with advice for each item.",
+      "cats": ["email", "domain"],
+      "tags": ["email", "domain"],
+      "opsec": "public",
+      "opsecNote": "Tests the site or mail servers live from Internet.nl's servers, so the target sees the traffic; tested domains are stored with no set end date, each result gets a permalink, and domains can be shown in its Hall of Fame.",
+      "added": "2026-12-22",
+      "reviewed": "2026-12-22"
     }
   ]
 }
