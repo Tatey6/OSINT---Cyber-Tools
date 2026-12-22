@@ -10,7 +10,7 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 
 ## What's included
 
-**<!-- TOOL-COUNT -->94<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
+**<!-- TOOL-COUNT -->95<!-- /TOOL-COUNT --> tools**, each verified to work without a paid account. Most tools sit in more than one category.
 
 <!-- CATEGORY-TABLE -->
 | Category | Tools | Examples |
@@ -22,8 +22,8 @@ A searchable index of free, web-based cybersecurity tools, with a built-in indic
 | Network / IoT | 19 | TorMap, Shodan, Censys, FullHunt |
 | Vulnerabilities | 8 | NVD – NIST, Exploit-DB, CVE Details, CIRCL CVE Search |
 | Breach / creds | 9 | WhiteIntel, Breach House, Have I Been Pwned, Pwned Passwords |
-| Domain / DNS | 24 | MXToolbox, DNSDumpster, WHOIS Lookup, DomainTools WHOIS |
-| Email | 9 | SpoofCheck, Microsoft Message Header Analyzer, The Network Tools, Sendfinery |
+| Domain / DNS | 25 | MXToolbox, DNSDumpster, WHOIS Lookup, DomainTools WHOIS |
+| Email | 10 | SpoofCheck, Microsoft Message Header Analyzer, The Network Tools, Sendfinery |
 <!-- /CATEGORY-TABLE -->
 
 ---
@@ -50,7 +50,7 @@ Every tool card shows how the tool handles what you give it, with a short note o
 <!-- OPSEC-TABLE -->
 | Rating | Meaning | Tools |
 |---|---|---|
-| 🔴 **Submissions public** | Others can see what you submit | 16 |
+| 🔴 **Submissions public** | Others can see what you submit | 17 |
 | 🟠 **Contacts target** | The tool connects to the site or IP, so the target sees traffic | 15 |
 | 🟢 **Passive lookup** | Searches existing data only | 46 |
 | ⚪ **Reference** | No indicator needed | 17 |
