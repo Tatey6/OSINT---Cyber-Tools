@@ -1229,6 +1229,18 @@
       },
       "added": "2026-12-20",
       "reviewed": "2026-12-20"
+    },
+    {
+      "id": "powerdmarc-dangling-dns-checker",
+      "name": "PowerDMARC Dangling DNS Checker",
+      "url": "https://powerdmarc.com/dangling-dns-checker/",
+      "desc": "Find dangling DNS records for a domain: CNAMEs, MX hosts, name servers and SPF includes that point at deleted cloud resources or expired domains an attacker could claim. Finds subdomains from certificate logs. Use it to check subdomain takeover risk.",
+      "cats": ["email", "domain"],
+      "tags": ["email", "domain"],
+      "opsec": "active",
+      "opsecNote": "Looks up DNS and certificate logs from PowerDMARC's servers and may open a subdomain's web page to confirm a takeover, so the target can see that request; PowerDMARC says it keeps no permanent record of checked domains, and the page sets ad and analytics cookies unless you decline them.",
+      "added": "2026-12-22",
+      "reviewed": "2026-12-22"
     }
   ]
 }
