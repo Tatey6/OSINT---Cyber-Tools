@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-21",
+  "checked": "2026-12-28",
   "tools": {
     "abuseipdb": "blocked",
     "activedns": "ok",
@@ -32,6 +32,7 @@
     "hybrid-analysis": "ok",
     "ichi-internet-cyber-health-index": "ok",
     "intelligence-x": "ok",
+    "internet-nl": "ok",
     "ipgeolocation-io": "ok",
     "ipinfo": "ok",
     "ipvoid": "ok",
@@ -55,6 +56,7 @@
     "osint-framework": "ok",
     "otx-alienvault": "ok",
     "phishtank": "ok",
+    "powerdmarc-dangling-dns-checker": "blocked",
     "pulsedive": "ok",
     "pwned-passwords": "ok",
     "ransomlook": "ok",
@@ -83,7 +85,7 @@
     "urlquery": "ok",
     "urlscan": "ok",
     "urlvoid": "ok",
-    "viewdns": "ok",
+    "viewdns": "blocked",
     "virustotal": "ok",
     "vpndetection": "ok",
     "vulners": "ok",
